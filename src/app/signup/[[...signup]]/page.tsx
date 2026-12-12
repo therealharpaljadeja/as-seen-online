@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SignUp } from "@clerk/nextjs";
 import { ArrowRight, Loader } from "kubai-icons-react/line";
-import { BrandIcon } from "@/components/BrandIcon";
+import { AuthSplitShell } from "@/components/AuthSplitShell";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -42,19 +42,8 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f9f4f2] px-4 py-12 text-[#2d2c2b]">
-      <div className="w-full max-w-[400px]">
-        <div className="mb-6 flex justify-center">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#2d2c2b]"
-          >
-            <BrandIcon size={28} />
-            <span>As Seen Online</span>
-          </Link>
-        </div>
-
-        {clerkEnabled ? (
+    <AuthSplitShell>
+      {clerkEnabled ? (
           <div className="flex justify-center">
             <SignUp
               routing="path"
@@ -153,8 +142,7 @@ export default function SignupPage() {
               </Link>
             </p>
           </>
-        )}
-      </div>
-    </div>
+      )}
+    </AuthSplitShell>
   );
 }
