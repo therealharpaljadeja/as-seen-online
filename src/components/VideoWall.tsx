@@ -9,7 +9,7 @@ import {
   Heart,
   Play,
   X,
-} from "lucide-react";
+} from "kubai-icons-react/line";
 import {
   formatCompactNumber,
   formatDuration,
