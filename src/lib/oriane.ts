@@ -51,7 +51,7 @@ export function buildPlatformUrls(
   if (platform === "youtube") {
     return {
       watchUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(platformId)}`,
-      embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(platformId)}?autoplay=1&rel=0`,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(platformId)}?autoplay=1&rel=0`,
     };
   }
   if (platform === "tiktok") {

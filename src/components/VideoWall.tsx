@@ -48,6 +48,34 @@ interface VideoWallProps {
   compact?: boolean;
 }
 
+function PlatformIcon({
+  platform,
+  className = "h-3 w-3",
+}: {
+  platform: Platform;
+  className?: string;
+}) {
+  if (platform === "tiktok") {
+    return (
+      <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden="true">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+      </svg>
+    );
+  }
+  if (platform === "instagram") {
+    return (
+      <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden="true">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden="true">
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+    </svg>
+  );
+}
+
 function PlatformBadge({
   platform,
   dark,
@@ -70,21 +98,7 @@ function PlatformBadge({
           : "bg-black/65 text-white backdrop-blur-md"
       }`}
     >
-      {platform === "tiktok" && (
-        <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current" aria-hidden="true">
-          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
-        </svg>
-      )}
-      {platform === "instagram" && (
-        <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current" aria-hidden="true">
-          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-        </svg>
-      )}
-      {platform === "youtube" && (
-        <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current" aria-hidden="true">
-          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-        </svg>
-      )}
+      <PlatformIcon platform={platform} className="h-3 w-3" />
       {label}
     </span>
   );
@@ -458,49 +472,25 @@ function VideoCard({
 }) {
   const duration = formatDuration(video.duration);
   const summary = video.title || video.caption || "";
+  const platformName =
+    video.platform === "tiktok"
+      ? "TikTok"
+      : video.platform === "instagram"
+        ? "Instagram"
+        : "YouTube";
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`group flex w-full flex-col overflow-hidden rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
-        isDark
-          ? "border-white/10 bg-[#141416] hover:border-white/25"
-          : "border-[#EAEAEA] bg-white hover:border-neutral-300 hover:shadow-md"
-      }`}
-    >
-      {/* Creator Header (Spyglass-inspired) */}
-      <div className="flex items-center justify-between gap-2 px-3 py-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          {video.profilePictureUrl ? (
-            <img
-              src={video.profilePictureUrl}
-              alt={video.profileHandle}
-              referrerPolicy="no-referrer"
-              className="h-6 w-6 shrink-0 rounded-full object-cover bg-neutral-200"
-            />
-          ) : (
-            <div
-              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold uppercase ${
-                isDark ? "bg-neutral-800 text-neutral-200" : "bg-neutral-100 text-neutral-700"
-              }`}
-            >
-              {video.profileHandle.slice(0, 2)}
-            </div>
-          )}
-          <div className="min-w-0">
-            <p className="truncate text-xs font-medium leading-tight">
-              @{video.profileHandle}
-            </p>
-          </div>
-        </div>
-        <PlatformBadge platform={video.platform} dark={isDark} />
-      </div>
-
-      {/* Media Thumbnail */}
-      <div
-        className={`relative w-full overflow-hidden bg-neutral-900 ${
+    <article className="group flex w-full flex-col">
+      {/* Full-bleed rounded media (Sora-inspired) */}
+      <button
+        type="button"
+        onClick={onClick}
+        className={`relative w-full overflow-hidden rounded-2xl bg-neutral-900 text-left cursor-pointer ring-1 transition-all duration-200 ${
           tall ? "aspect-[3/5]" : "aspect-[9/14]"
+        } ${
+          isDark
+            ? "ring-white/10 group-hover:ring-white/25"
+            : "ring-black/5 group-hover:ring-black/15 group-hover:shadow-lg"
         }`}
       >
         {video.thumbnailUrl ? (
@@ -517,28 +507,31 @@ function VideoCard({
           </div>
         )}
 
-        {/* Scrim & Play Button */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-black shadow-lg backdrop-blur-sm transition-transform duration-200 group-hover:scale-110">
-            <Play className="h-4 w-4 fill-current ml-0.5" />
-          </div>
-        </div>
+        {/* Smooth bottom scrim */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
 
+        {/* Subtle duration pill */}
         {duration && (
-          <span className="absolute right-2.5 top-2.5 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+          <span className="absolute right-2.5 top-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
             {duration}
           </span>
         )}
 
-        {/* Bottom Overlay Stats & Caption */}
-        <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+        {/* Frosted minimal play button */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-black shadow-lg backdrop-blur-md transition-all duration-200 group-hover:scale-110 group-hover:bg-white">
+            <Play className="h-4 w-4 fill-current ml-0.5" />
+          </div>
+        </div>
+
+        {/* Bottom Caption + Compact Stats */}
+        <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
           {summary && (
-            <p className="line-clamp-2 text-xs leading-snug text-white/95">
+            <p className="line-clamp-2 text-[13px] font-medium leading-snug text-white/95">
               {summary}
             </p>
           )}
-          <div className="mt-2 flex items-center gap-3 text-[11px] text-white/80">
+          <div className="mt-2 flex items-center gap-3 text-[11px] text-white/75">
             <span className="inline-flex items-center gap-1">
               <Eye className="h-3 w-3" />
               {formatCompactNumber(video.viewsCount)}
@@ -555,7 +548,53 @@ function VideoCard({
             )}
           </div>
         </div>
+      </button>
+
+      {/* Clean single-row footer below media: creator + direct link to original */}
+      <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+        <div className="flex min-w-0 items-center gap-2">
+          {video.profilePictureUrl ? (
+            <img
+              src={video.profilePictureUrl}
+              alt={video.profileHandle}
+              referrerPolicy="no-referrer"
+              className="h-6 w-6 shrink-0 rounded-full object-cover bg-neutral-200"
+            />
+          ) : (
+            <div
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold uppercase ${
+                isDark
+                  ? "bg-white/10 text-neutral-200"
+                  : "bg-neutral-100 text-neutral-700"
+              }`}
+            >
+              {video.profileHandle.slice(0, 2)}
+            </div>
+          )}
+          <span
+            className={`truncate text-xs font-medium ${
+              isDark ? "text-neutral-200" : "text-[#111111]"
+            }`}
+          >
+            @{video.profileHandle}
+          </span>
+        </div>
+
+        <a
+          href={video.watchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Watch original on ${platformName}`}
+          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium transition-colors ${
+            isDark
+              ? "text-neutral-400 hover:bg-white/10 hover:text-white"
+              : "text-neutral-500 hover:bg-neutral-100 hover:text-[#111111]"
+          }`}
+        >
+          <PlatformIcon platform={video.platform} className="h-3 w-3" />
+          <ExternalLink className="h-2.5 w-2.5 opacity-75" />
+        </a>
       </div>
-    </button>
+    </article>
   );
 }

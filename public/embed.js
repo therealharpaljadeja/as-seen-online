@@ -52,7 +52,6 @@
 
   function getStyles(isDark, origin) {
     var bg = isDark ? "#0B0B0C" : "#FFFFFF";
-    var cardBg = isDark ? "#141416" : "#FFFFFF";
     var ink = isDark ? "#FFFFFF" : "#111111";
     var muted = isDark ? "#A1A1AA" : "#666666";
     var border = isDark ? "rgba(255,255,255,0.12)" : "#EAEAEA";
@@ -84,24 +83,25 @@
       "@media (max-width: 720px) { .aso-masonry { column-count: 2; } }" +
       "@media (max-width: 480px) { .aso-masonry { column-count: 1; } }" +
       ".aso-masonry .aso-card { break-inside: avoid; margin-bottom: 16px; }" +
-      ".aso-card { display: flex; flex-direction: column; width: 100%; border: 1px solid " + border + "; border-radius: 16px; overflow: hidden; background: " + cardBg + "; padding: 0; text-align: left; cursor: pointer; color: inherit; font-family: inherit; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }" +
-      ".aso-card:hover { border-color: " + (isDark ? "rgba(255,255,255,0.28)" : "#CCCCCC") + "; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }" +
-      ".aso-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }" +
+      ".aso-card { display: flex; flex-direction: column; width: 100%; }" +
+      ".aso-media-btn { position: relative; display: block; width: 100%; aspect-ratio: 9 / 14; border: 0; border-radius: 16px; overflow: hidden; background: #111113; padding: 0; text-align: left; cursor: pointer; color: #fff; font-family: inherit; box-shadow: inset 0 0 0 1px " + (isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)") + "; transition: transform 0.2s, box-shadow 0.2s; }" +
+      ".aso-media-btn:hover { box-shadow: 0 12px 28px rgba(0,0,0,0.14), inset 0 0 0 1px " + (isDark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.12)") + "; }" +
+      ".aso-thumb { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }" +
+      ".aso-media-btn:hover .aso-thumb { transform: scale(1.03); }" +
+      ".aso-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.08) 45%, transparent 100%); }" +
+      ".aso-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,0.88); color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.28); backdrop-filter: blur(8px); transition: transform 0.2s, background 0.2s; }" +
+      ".aso-media-btn:hover .aso-play { transform: translate(-50%, -50%) scale(1.08); background: #fff; }" +
+      ".aso-dur { position: absolute; top: 10px; right: 10px; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 500; background: rgba(0,0,0,0.56); color: #fff; backdrop-filter: blur(8px); }" +
+      ".aso-meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px; color: #fff; }" +
+      ".aso-cap { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: rgba(255,255,255,0.95); }" +
+      ".aso-stats { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 11px; color: rgba(255,255,255,0.78); }" +
+      ".aso-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 0 2px; }" +
       ".aso-creator { display: flex; align-items: center; gap: 8px; min-width: 0; }" +
       ".aso-avatar { width: 24px; height: 24px; border-radius: 999px; object-fit: cover; background: #E5E5E5; flex-shrink: 0; }" +
       ".aso-avatar-fb { width: 24px; height: 24px; border-radius: 999px; background: " + pillBg + "; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }" +
-      ".aso-handle { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }" +
-      ".aso-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 500; background: " + (isDark ? "rgba(255,255,255,0.14)" : "rgba(17,17,17,0.75)") + "; color: #FFFFFF; flex-shrink: 0; }" +
-      ".aso-media { position: relative; width: 100%; aspect-ratio: 9 / 14; background: #111113; overflow: hidden; }" +
-      ".aso-thumb { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }" +
-      ".aso-card:hover .aso-thumb { transform: scale(1.03); }" +
-      ".aso-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.08) 45%, transparent 100%); }" +
-      ".aso-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,0.92); color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.28); transition: transform 0.2s; }" +
-      ".aso-card:hover .aso-play { transform: translate(-50%, -50%) scale(1.08); }" +
-      ".aso-dur { position: absolute; top: 10px; right: 10px; border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 500; background: rgba(0,0,0,0.68); color: #fff; }" +
-      ".aso-meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px; color: #fff; }" +
-      ".aso-cap { margin: 0; font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: rgba(255,255,255,0.95); }" +
-      ".aso-stats { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 11px; color: rgba(255,255,255,0.82); }" +
+      ".aso-handle { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: " + ink + "; }" +
+      ".aso-orig { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 500; color: " + muted + "; text-decoration: none; flex-shrink: 0; transition: background 0.15s, color 0.15s; }" +
+      ".aso-orig:hover { background: " + pillBg + "; color: " + ink + "; }" +
       ".aso-foot { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: " + muted + "; }" +
       ".aso-foot a { color: inherit; text-decoration: none; }" +
       ".aso-foot a:hover { text-decoration: underline; }" +
@@ -272,17 +272,8 @@
               var dur = fmtDur(v.duration);
               var summary = v.title || v.caption || "";
               return (
-                '<button type="button" class="aso-card" data-idx="' + i + '">' +
-                '<div class="aso-card-top">' +
-                '<div class="aso-creator">' +
-                (v.profilePictureUrl
-                  ? '<img class="aso-avatar" referrerpolicy="no-referrer" loading="lazy" src="' + esc(v.profilePictureUrl) + '" alt="' + esc(v.profileHandle) + '" />'
-                  : '<div class="aso-avatar-fb">' + esc(v.profileHandle.slice(0, 2).toUpperCase()) + "</div>") +
-                '<span class="aso-handle">@' + esc(v.profileHandle) + "</span>" +
-                "</div>" +
-                '<span class="aso-badge">' + platformIcon(v.platform) + " " + platformLabel(v.platform) + "</span>" +
-                "</div>" +
-                '<div class="aso-media">' +
+                '<article class="aso-card">' +
+                '<button type="button" class="aso-media-btn" data-idx="' + i + '">' +
                 (v.thumbnailUrl
                   ? '<img class="aso-thumb" referrerpolicy="no-referrer" loading="lazy" src="' + esc(v.thumbnailUrl) + '" alt="' + esc(summary || v.profileHandle) + '" />'
                   : "") +
@@ -292,7 +283,20 @@
                 '<div class="aso-meta">' +
                 (summary ? '<p class="aso-cap">' + esc(summary) + "</p>" : "") +
                 '<div class="aso-stats"><span>' + fmtNum(v.viewsCount) + " views</span><span>" + fmtNum(v.likesCount) + " likes</span></div>" +
-                "</div></div></button>"
+                "</div></button>" +
+                '<div class="aso-card-foot">' +
+                '<div class="aso-creator">' +
+                (v.profilePictureUrl
+                  ? '<img class="aso-avatar" referrerpolicy="no-referrer" loading="lazy" src="' + esc(v.profilePictureUrl) + '" alt="' + esc(v.profileHandle) + '" />'
+                  : '<div class="aso-avatar-fb">' + esc(v.profileHandle.slice(0, 2).toUpperCase()) + "</div>") +
+                '<span class="aso-handle">@' + esc(v.profileHandle) + "</span>" +
+                "</div>" +
+                '<a class="aso-orig" href="' + esc(v.watchUrl) + '" target="_blank" rel="noopener noreferrer" title="Watch original on ' + platformLabel(v.platform) + '">' +
+                platformIcon(v.platform) +
+                '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>' +
+                "</a>" +
+                "</div>" +
+                "</article>"
               );
             })
             .join("");
@@ -323,7 +327,7 @@
             });
           });
 
-          shadow.querySelectorAll(".aso-card").forEach(function (card) {
+          shadow.querySelectorAll(".aso-media-btn").forEach(function (card) {
             card.addEventListener("click", function () {
               var i = Number(card.getAttribute("data-idx"));
               openLightbox(visible, i, origin);
