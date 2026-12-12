@@ -10,9 +10,6 @@ import {
 } from "kubai-icons-react/line";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { getCurrentUser } from "@/lib/auth";
-import { getSamplePublicVideos } from "@/lib/db";
-import { formatCompactNumber } from "@/lib/format";
-import { dedupeCrossPlatformVideos } from "@/lib/oriane";
 import type { Platform } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -85,122 +82,91 @@ interface HeroVideoTile {
   platform: Platform;
   handle: string;
   viewsLabel: string;
-  thumbnailUrl: string | null;
-  gradient: string;
+  thumbnailUrl: string;
   aspectClass: string;
 }
 
-const FALLBACK_VIDEO_TILES: HeroVideoTile[] = [
+const HERO_VIDEO_TILES: HeroVideoTile[] = [
   {
-    id: "fb-1",
-    platform: "tiktok",
-    handle: "desksetups",
-    viewsLabel: "412K",
-    thumbnailUrl: null,
-    gradient: "from-[#072720] via-[#061a1c] to-[#000a1e]",
+    id: "hero-1",
+    platform: "instagram",
+    handle: "htx_studio",
+    viewsLabel: "7.8M",
+    thumbnailUrl: "/hero/video-1.webp",
     aspectClass: "aspect-[9/14]",
   },
   {
-    id: "fb-2",
-    platform: "instagram",
-    handle: "minimal.tech",
-    viewsLabel: "189K",
-    thumbnailUrl: null,
-    gradient: "from-[#133b32] via-[#061a1c] to-[#02090a]",
+    id: "hero-2",
+    platform: "youtube",
+    handle: "unboxtherapy",
+    viewsLabel: "7.6M",
+    thumbnailUrl: "/hero/video-2.webp",
     aspectClass: "aspect-[4/5]",
   },
   {
-    id: "fb-3",
-    platform: "youtube",
-    handle: "smarthomesolver",
-    viewsLabel: "620K",
-    thumbnailUrl: null,
-    gradient: "from-[#072720] via-[#0b332a] to-[#02090a]",
+    id: "hero-3",
+    platform: "tiktok",
+    handle: "martha30s",
+    viewsLabel: "4.3M",
+    thumbnailUrl: "/hero/video-3.webp",
     aspectClass: "aspect-[9/13]",
   },
   {
-    id: "fb-4",
+    id: "hero-4",
     platform: "tiktok",
-    handle: "unboxdaily",
-    viewsLabel: "294K",
-    thumbnailUrl: null,
-    gradient: "from-[#000a1e] via-[#061a1c] to-[#072720]",
+    handle: "comfortfilmsss",
+    viewsLabel: "4.2M",
+    thumbnailUrl: "/hero/video-4.webp",
     aspectClass: "aspect-[4/5]",
   },
   {
-    id: "fb-5",
-    platform: "youtube",
-    handle: "techwithalex",
-    viewsLabel: "518K",
-    thumbnailUrl: null,
-    gradient: "from-[#061a1c] via-[#133b32] to-[#02090a]",
+    id: "hero-5",
+    platform: "tiktok",
+    handle: "unboxtherapyofficial",
+    viewsLabel: "3.8M",
+    thumbnailUrl: "/hero/video-5.webp",
     aspectClass: "aspect-[9/14]",
   },
   {
-    id: "fb-6",
-    platform: "instagram",
-    handle: "studiogear",
-    viewsLabel: "145K",
-    thumbnailUrl: null,
-    gradient: "from-[#072720] via-[#000a1e] to-[#061a1c]",
+    id: "hero-6",
+    platform: "youtube",
+    handle: "shervinshares",
+    viewsLabel: "3.7M",
+    thumbnailUrl: "/hero/video-6.webp",
     aspectClass: "aspect-[4/5]",
   },
   {
-    id: "fb-7",
-    platform: "tiktok",
-    handle: "everydaycarry",
-    viewsLabel: "338K",
-    thumbnailUrl: null,
-    gradient: "from-[#061a1c] via-[#072720] to-[#133b32]",
+    id: "hero-7",
+    platform: "instagram",
+    handle: "paulstanleyd",
+    viewsLabel: "3.6M",
+    thumbnailUrl: "/hero/video-7.webp",
     aspectClass: "aspect-[9/13]",
   },
   {
-    id: "fb-8",
-    platform: "instagram",
-    handle: "homeofficehq",
-    viewsLabel: "207K",
-    thumbnailUrl: null,
-    gradient: "from-[#000a1e] via-[#072720] to-[#02090a]",
+    id: "hero-8",
+    platform: "tiktok",
+    handle: "thewellnessprocess",
+    viewsLabel: "3.4M",
+    thumbnailUrl: "/hero/video-8.webp",
     aspectClass: "aspect-[9/14]",
   },
   {
-    id: "fb-9",
-    platform: "youtube",
-    handle: "creatorreviews",
-    viewsLabel: "890K",
-    thumbnailUrl: null,
-    gradient: "from-[#133b32] via-[#061a1c] to-[#000a1e]",
+    id: "hero-9",
+    platform: "instagram",
+    handle: "gadzhiimindset",
+    viewsLabel: "3.2M",
+    thumbnailUrl: "/hero/video-9.webp",
     aspectClass: "aspect-[4/5]",
   },
 ];
 
-const ASPECT_CYCLE = ["aspect-[9/14]", "aspect-[4/5]", "aspect-[9/13]"];
-
 export default async function HomePage() {
-  const [user, rawSampleVideos] = await Promise.all([
-    getCurrentUser(),
-    getSamplePublicVideos(14),
-  ]);
-
-  const deduped = dedupeCrossPlatformVideos(rawSampleVideos);
-
-  const videoTiles: HeroVideoTile[] = FALLBACK_VIDEO_TILES.map((fb, idx) => {
-    const real = deduped[idx];
-    if (!real) return fb;
-    return {
-      id: real.id,
-      platform: real.platform,
-      handle: real.profileHandle,
-      viewsLabel: formatCompactNumber(real.viewsCount),
-      thumbnailUrl: real.thumbnailUrl,
-      gradient: fb.gradient,
-      aspectClass: ASPECT_CYCLE[idx % ASPECT_CYCLE.length],
-    };
-  });
+  const user = await getCurrentUser();
 
   // 3 staggered columns for the right-hand video wall loop
   const videoColumns: HeroVideoTile[][] = [[], [], []];
-  videoTiles.forEach((tile, idx) => {
+  HERO_VIDEO_TILES.forEach((tile, idx) => {
     videoColumns[idx % 3].push(tile);
   });
 
@@ -262,14 +228,7 @@ export default async function HomePage() {
           >
             {/* LEFT HALF — Muted 30s Scrolling Legacy Text Reviews */}
             <div className="relative h-full overflow-hidden bg-[#02090a] px-6 sm:px-10">
-              {/* Top corner badge */}
-              <div className="absolute left-6 top-5 z-10 sm:left-10">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#1e2c31] bg-[#061a1c]/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#9797a2] backdrop-blur-md">
-                  Old · Text Reviews
-                </span>
-              </div>
-
-              <div className="grid h-full grid-cols-1 gap-3 pt-12 sm:grid-cols-2 opacity-60">
+              <div className="grid h-full grid-cols-1 gap-3 sm:grid-cols-2 opacity-60">
                 {/* Column A: 30s scroll up */}
                 <div className="overflow-hidden">
                   <div className="hero-marquee-up flex flex-col gap-3">
@@ -342,22 +301,9 @@ export default async function HomePage() {
               <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#02090a] to-transparent" />
             </div>
 
-            {/* RIGHT HALF — Vibrant 30s Scrolling Creator Video Wall */}
+            {/* RIGHT HALF — Vibrant 30s Scrolling Creator Video Wall (Static Bundled Thumbnails, Zero Oriane Calls) */}
             <div className="relative hidden h-full overflow-hidden bg-[#02090a] px-6 sm:px-8 md:block">
-              {/* Top corner badge with Shopify Mint spark */}
-              <div className="absolute right-6 top-5 z-10 sm:right-8">
-                <span className="inline-flex items-center gap-2 rounded-md border border-[#133b32] bg-[#072720]/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#36f4a4]" />
-                  <span>New · Creator Videos</span>
-                  <span className="inline-flex items-center gap-1 text-[#36f4a4]">
-                    <PlatformIcon platform="tiktok" className="h-3 w-3" />
-                    <PlatformIcon platform="instagram" className="h-3 w-3" />
-                    <PlatformIcon platform="youtube" className="h-3 w-3" />
-                  </span>
-                </span>
-              </div>
-
-              <div className="grid h-full grid-cols-3 gap-3 pt-4">
+              <div className="grid h-full grid-cols-3 gap-3">
                 {videoColumns.map((col, colIdx) => {
                   const animClass =
                     colIdx === 1
@@ -371,16 +317,13 @@ export default async function HomePage() {
                         {[...col, ...col, ...col, ...col].map((tile, idx) => (
                           <div
                             key={`${tile.id}-${idx}`}
-                            className={`relative overflow-hidden rounded-xl border border-[#1e2c31] bg-gradient-to-br ${tile.gradient} ${tile.aspectClass}`}
+                            className={`relative overflow-hidden rounded-xl border border-[#1e2c31] bg-[#061a1c] ${tile.aspectClass}`}
                           >
-                            {tile.thumbnailUrl && (
-                              <img
-                                src={tile.thumbnailUrl}
-                                alt=""
-                                referrerPolicy="no-referrer"
-                                className="h-full w-full object-cover"
-                              />
-                            )}
+                            <img
+                              src={tile.thumbnailUrl}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#02090a]/85 via-black/10 to-black/20" />
 
                             {/* Top-left platform badge */}
