@@ -51,11 +51,13 @@ export async function createSessionForUser(userId: string): Promise<string> {
 
   await createSession({ token, userId, expiresAt });
 
+  const isProd = process.env.NODE_ENV === "production";
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+    partitioned: isProd,
     path: "/",
     maxAge: SESSION_TTL_DAYS * 24 * 60 * 60,
   });
@@ -64,6 +66,7 @@ export async function createSessionForUser(userId: string): Promise<string> {
 }
 
 export async function clearCurrentSession(): Promise<void> {
+  const isProd = process.env.NODE_ENV === "production";
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (token) {
@@ -71,7 +74,9 @@ export async function clearCurrentSession(): Promise<void> {
   }
   cookieStore.set(SESSION_COOKIE, "", {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+    partitioned: isProd,
     path: "/",
     maxAge: 0,
   });
