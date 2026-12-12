@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { generateId, getCurrentUser, slugify } from "@/lib/auth";
 import {
   createWall,
+  getWallById,
   getWallBySlug,
   getWallVideos,
   listWallsByUser,
@@ -123,8 +124,10 @@ export async function POST(req: Request) {
         searchErr instanceof Error ? searchErr.message : "Oriane search failed.";
     }
 
+    const updatedWall = (await getWallById(wall.id)) ?? wall;
+
     return NextResponse.json(
-      { wall, videos, searchWarning },
+      { wall: updatedWall, videos, searchWarning },
       { status: 201 }
     );
   } catch (err) {

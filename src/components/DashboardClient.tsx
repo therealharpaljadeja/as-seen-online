@@ -5,21 +5,29 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
-  Code2,
+  Clock,
+  Code,
+  Columns,
   Copy,
+  DatabaseCheck,
   ExternalLink,
   Eye,
   EyeOff,
   Film,
-  LayoutGrid,
-  Loader2,
+  Grid,
+  Layers,
+  LayoutDashboard,
+  Loader,
   LogOut,
+  Moon,
   Pin,
+  Play,
   Plus,
-  RefreshCw,
   Settings,
-  Trash2,
-} from "lucide-react";
+  Sun,
+  Sync,
+  Trash,
+} from "kubai-icons-react/line";
 import { VideoWall } from "@/components/VideoWall";
 import { formatCompactNumber, formatRelativeDate } from "@/lib/format";
 import type {
@@ -327,17 +335,17 @@ export function DashboardClient({
 
   return (
     <div className="flex min-h-screen bg-white text-[#111111]">
-      {/* Left Sidebar (Fingerprint-inspired minimal rail) */}
-      <aside className="flex w-60 shrink-0 flex-col justify-between border-r border-[#EAEAEA] bg-[#FAFAFA] p-4">
+      {/* Left Sidebar (Alloy-inspired minimal rail) */}
+      <aside className="flex w-64 shrink-0 flex-col justify-between border-r border-black/[0.06] bg-[#FAFAFA] p-4">
         <div>
           <Link
             href="/"
-            className="flex items-center gap-2 px-2 py-1.5 text-sm font-semibold tracking-tight"
+            className="flex items-center gap-2.5 px-2 py-1.5 text-sm font-semibold tracking-tight text-[#111111]"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] text-[11px] font-bold text-white">
-              AS
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] text-white shadow-xs">
+              <Play size={13} strokeWidth={2.2} />
             </span>
-            As Seen Online
+            <span>As Seen Online</span>
           </Link>
 
           <button
@@ -347,19 +355,19 @@ export function DashboardClient({
               setError(null);
               setNotice(null);
             }}
-            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#111111] px-3 py-2 text-xs font-medium text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#111111] px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-neutral-800 cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus size={14} strokeWidth={2} />
             New Video Wall
           </button>
 
           <div className="mt-6">
-            <p className="px-2 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
               Your Walls
             </p>
             <div className="mt-2 space-y-1">
               {bundles.length === 0 ? (
-                <p className="px-2 py-2 text-xs text-neutral-400">
+                <p className="px-2.5 py-2 text-xs text-neutral-400">
                   No video walls yet
                 </p>
               ) : (
@@ -377,14 +385,14 @@ export function DashboardClient({
                         setError(null);
                         setNotice(null);
                       }}
-                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-all cursor-pointer ${
                         active
-                          ? "bg-white font-medium text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-[#EAEAEA]"
-                          : "text-neutral-600 hover:bg-neutral-200/50"
+                          ? "bg-white font-medium text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-black/[0.06]"
+                          : "text-neutral-600 hover:bg-black/[0.04] hover:text-[#111111]"
                       }`}
                     >
                       <span className="truncate">{wall.name}</span>
-                      <span className="ml-2 shrink-0 rounded-full bg-neutral-100 px-1.5 py-0.5 text-[10px] text-neutral-500">
+                      <span className="ml-2 shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium tabular-nums text-neutral-500">
                         {shown}
                       </span>
                     </button>
@@ -395,17 +403,22 @@ export function DashboardClient({
           </div>
         </div>
 
-        <div className="border-t border-[#EAEAEA] pt-3">
-          <div className="px-2">
-            <p className="truncate text-xs font-medium">{user.name}</p>
-            <p className="truncate text-[11px] text-neutral-500">{user.email}</p>
+        <div className="border-t border-black/[0.06] pt-3.5">
+          <div className="flex items-center gap-2.5 px-2">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#111111] text-[11px] font-semibold uppercase text-white">
+              {(user.name || user.email).slice(0, 1)}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-medium text-[#111111]">{user.name}</p>
+              <p className="truncate text-[11px] text-neutral-500">{user.email}</p>
+            </div>
           </div>
           <button
             type="button"
             onClick={handleSignOut}
-            className="mt-2 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-neutral-500 hover:bg-neutral-200/60 hover:text-[#111111] transition-colors cursor-pointer"
+            className="mt-2.5 flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs text-neutral-500 transition-colors hover:bg-black/[0.04] hover:text-[#111111] cursor-pointer"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut size={14} strokeWidth={1.8} />
             Sign out
           </button>
         </div>
@@ -618,9 +631,9 @@ export function DashboardClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#111111] py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50 transition-colors cursor-pointer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111111] py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
               >
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {submitting && <Loader size={15} strokeWidth={2} className="animate-spin" />}
                 {submitting
                   ? "Searching Oriane & caching videos..."
                   : "Search Oriane & Create Wall"}
@@ -659,19 +672,21 @@ export function DashboardClient({
                   href={`/embed/${selected.wall.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#EAEAEA] bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-[#FAFAFA] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.09] bg-white px-3.5 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-[#FAFAFA] hover:text-[#111111]"
                 >
                   Open standalone
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink size={13} strokeWidth={1.8} />
                 </a>
                 <button
                   type="button"
                   disabled={refreshing}
                   onClick={() => handleRefreshOriane(selected.wall.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-3.5 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
                 >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
+                  <Sync
+                    size={13}
+                    strokeWidth={2}
+                    className={refreshing ? "animate-spin" : ""}
                   />
                   {refreshing ? "Refreshing..." : "Refresh from Oriane"}
                 </button>
@@ -679,39 +694,48 @@ export function DashboardClient({
                   type="button"
                   onClick={() => handleDeleteWall(selected.wall.id)}
                   aria-label="Delete wall"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EAEAEA] text-neutral-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.09] text-neutral-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash size={14} strokeWidth={1.8} />
                 </button>
               </div>
             </div>
 
             {/* Compact Status / Cache KPI Row */}
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-[#EAEAEA] bg-white p-4">
-                <p className="text-xs text-neutral-500">Cached Videos</p>
-                <p className="mt-1 text-2xl font-semibold tracking-tight">
+              <div className="rounded-2xl border border-black/[0.07] bg-[#FAFAFA]/70 p-4">
+                <div className="flex items-center justify-between text-xs text-neutral-500">
+                  <span>Cached Videos</span>
+                  <Film size={14} strokeWidth={1.7} className="text-neutral-400" />
+                </div>
+                <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
                   {visibleVideos.length}
                   <span className="ml-1.5 text-xs font-normal text-neutral-400">
                     / {selected.videos.length} fetched
                   </span>
                 </p>
               </div>
-              <div className="rounded-xl border border-[#EAEAEA] bg-white p-4">
-                <p className="text-xs text-neutral-500">Last Synced with Oriane</p>
-                <p className="mt-1 text-sm font-medium">
+              <div className="rounded-2xl border border-black/[0.07] bg-[#FAFAFA]/70 p-4">
+                <div className="flex items-center justify-between text-xs text-neutral-500">
+                  <span>Last Synced with Oriane</span>
+                  <Clock size={14} strokeWidth={1.7} className="text-neutral-400" />
+                </div>
+                <p className="mt-1.5 text-sm font-semibold text-[#111111]">
                   {selected.wall.cachedAt
                     ? formatRelativeDate(selected.wall.cachedAt)
                     : "Not synced yet"}
                 </p>
-                <p className="mt-0.5 text-[11px] text-neutral-400">
+                <p className="mt-0.5 text-[11px] tabular-nums text-neutral-400">
                   {selected.wall.orianeRequestCount} Oriane sync
                   {selected.wall.orianeRequestCount === 1 ? "" : "s"} total
                 </p>
               </div>
-              <div className="rounded-xl border border-[#EAEAEA] bg-white p-4">
-                <p className="text-xs text-neutral-500">Visitor Embed Mode</p>
-                <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+              <div className="rounded-2xl border border-black/[0.07] bg-[#FAFAFA]/70 p-4">
+                <div className="flex items-center justify-between text-xs text-neutral-500">
+                  <span>Visitor Embed Mode</span>
+                  <DatabaseCheck size={14} strokeWidth={1.7} className="text-emerald-600" />
+                </div>
+                <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   Served from Cache
                 </p>
@@ -726,7 +750,7 @@ export function DashboardClient({
                 className={`mt-4 rounded-xl border px-4 py-2.5 text-xs ${
                   error
                     ? "border-red-200 bg-red-50 text-red-700"
-                    : "border-[#EAEAEA] bg-[#FAFAFA] text-neutral-700"
+                    : "border-black/[0.07] bg-[#FAFAFA] text-neutral-700"
                 }`}
               >
                 {error || notice}
@@ -734,12 +758,12 @@ export function DashboardClient({
             )}
 
             {/* Tabs */}
-            <div className="mt-6 flex items-center gap-1 border-b border-[#EAEAEA]">
+            <div className="mt-6 flex items-center gap-1 border-b border-black/[0.06]">
               {(
                 [
-                  { id: "preview", label: "Preview", icon: LayoutGrid },
+                  { id: "preview", label: "Preview", icon: LayoutDashboard },
                   { id: "curate", label: "Curate Videos", icon: Film },
-                  { id: "embed", label: "Embed Code", icon: Code2 },
+                  { id: "embed", label: "Embed Code", icon: Code },
                   { id: "settings", label: "Query & Settings", icon: Settings },
                 ] as const
               ).map((tab) => {
@@ -756,7 +780,7 @@ export function DashboardClient({
                         : "border-transparent text-neutral-500 hover:text-[#111111]"
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon size={14} strokeWidth={1.8} />
                     {tab.label}
                   </button>
                 );
@@ -772,8 +796,8 @@ export function DashboardClient({
                       Live preview of your embeddable component. Click any video to
                       test playback.
                     </p>
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] p-0.5 text-xs">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex items-center rounded-full border border-black/[0.08] bg-[#FAFAFA] p-0.5 text-xs">
                         {(["masonry", "grid", "carousel"] as WallLayout[]).map(
                           (l) => (
                             <button
@@ -784,18 +808,25 @@ export function DashboardClient({
                                   layout: l,
                                 })
                               }
-                              className={`rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 capitalize transition-all cursor-pointer ${
                                 selected.wall.layout === l
-                                  ? "bg-white font-medium text-[#111111] shadow-xs"
+                                  ? "bg-white font-medium text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
                                   : "text-neutral-500 hover:text-[#111111]"
                               }`}
                             >
+                              {l === "masonry" ? (
+                                <Columns size={12} strokeWidth={1.8} />
+                              ) : l === "grid" ? (
+                                <Grid size={12} strokeWidth={1.8} />
+                              ) : (
+                                <Layers size={12} strokeWidth={1.8} />
+                              )}
                               {l}
                             </button>
                           )
                         )}
                       </div>
-                      <div className="flex items-center rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] p-0.5 text-xs">
+                      <div className="flex items-center rounded-full border border-black/[0.08] bg-[#FAFAFA] p-0.5 text-xs">
                         {(["light", "dark"] as WallTheme[]).map((t) => (
                           <button
                             key={t}
@@ -805,12 +836,17 @@ export function DashboardClient({
                                 theme: t,
                               })
                             }
-                            className={`rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 capitalize transition-all cursor-pointer ${
                               selected.wall.theme === t
-                                ? "bg-white font-medium text-[#111111] shadow-xs"
+                                ? "bg-white font-medium text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
                                 : "text-neutral-500 hover:text-[#111111]"
                             }`}
                           >
+                            {t === "light" ? (
+                              <Sun size={12} strokeWidth={1.8} />
+                            ) : (
+                              <Moon size={12} strokeWidth={1.8} />
+                            )}
                             {t}
                           </button>
                         ))}
@@ -897,7 +933,7 @@ export function DashboardClient({
                                     : "border-[#EAEAEA] text-neutral-600 hover:bg-[#FAFAFA]"
                                 }`}
                               >
-                                <Pin className="h-3 w-3" />
+                                <Pin size={12} strokeWidth={1.8} />
                                 {v.pinned ? "Pinned" : "Pin"}
                               </button>
                               <button
@@ -907,15 +943,15 @@ export function DashboardClient({
                                     hidden: !v.hidden,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 rounded-md border border-[#EAEAEA] px-2 py-1 text-[11px] text-neutral-600 hover:bg-[#FAFAFA] cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-full border border-black/[0.09] px-2.5 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#FAFAFA] cursor-pointer"
                               >
                                 {v.hidden ? (
                                   <>
-                                    <Eye className="h-3 w-3" /> Show
+                                    <Eye size={12} strokeWidth={1.8} /> Show
                                   </>
                                 ) : (
                                   <>
-                                    <EyeOff className="h-3 w-3" /> Hide
+                                    <EyeOff size={12} strokeWidth={1.8} /> Hide
                                   </>
                                 )}
                               </button>
@@ -923,9 +959,9 @@ export function DashboardClient({
                                 href={v.watchUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#EAEAEA] text-neutral-500 hover:text-[#111111]"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-black/[0.09] text-neutral-500 transition-colors hover:text-[#111111]"
                               >
-                                <ExternalLink className="h-3 w-3" />
+                                <ExternalLink size={12} strokeWidth={1.8} />
                               </a>
                             </div>
                           </td>
@@ -1090,7 +1126,7 @@ export function DashboardClient({
                       type="button"
                       disabled={savingSettings}
                       onClick={() => handleSaveSettings(false)}
-                      className="rounded-lg border border-[#EAEAEA] bg-white px-4 py-2 text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
+                      className="rounded-full border border-black/[0.1] bg-white px-4 py-2 text-xs font-medium text-[#111111] transition-colors hover:bg-[#FAFAFA] cursor-pointer"
                     >
                       Save settings
                     </button>
@@ -1098,10 +1134,10 @@ export function DashboardClient({
                       type="button"
                       disabled={savingSettings || refreshing}
                       onClick={() => handleSaveSettings(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-neutral-800 cursor-pointer"
                     >
                       {(savingSettings || refreshing) && (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <Loader size={13} strokeWidth={2} className="animate-spin" />
                       )}
                       Save &amp; Refresh from Oriane
                     </button>
@@ -1130,31 +1166,33 @@ function SnippetCard({
   onCopy: () => void;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#EAEAEA] bg-white">
-      <div className="flex items-center justify-between border-b border-[#EAEAEA] px-5 py-3.5">
+    <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+      <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-3.5">
         <div>
-          <h3 className="text-sm font-medium">{title}</h3>
+          <h3 className="text-sm font-semibold tracking-tight text-[#111111]">
+            {title}
+          </h3>
           <p className="mt-0.5 text-xs text-neutral-500">{description}</p>
         </div>
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#EAEAEA] bg-white px-3 py-1.5 text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.09] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111111] transition-colors hover:bg-[#FAFAFA] cursor-pointer"
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              <Check size={13} strokeWidth={2} className="text-emerald-600" />
               Copied
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5" />
+              <Copy size={13} strokeWidth={1.8} />
               Copy
             </>
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto bg-[#FAFAFA] p-4 font-mono text-xs leading-relaxed text-[#111111]">
+      <pre className="overflow-x-auto bg-[#111113] p-4 font-mono text-xs leading-relaxed text-neutral-200">
         <code>{code}</code>
       </pre>
     </div>
