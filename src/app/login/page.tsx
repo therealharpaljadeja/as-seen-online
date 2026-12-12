@@ -51,7 +51,7 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-black/[0.07] bg-white p-7 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+        <div className="rounded-xl border border-black/[0.07] bg-white p-7 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
           <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#111111]">
             Sign in to your workspace
           </h1>
@@ -70,7 +70,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="mt-1.5 w-full rounded-xl border border-black/[0.1] bg-white px-3.5 py-2.5 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
+                className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
               />
             </div>
 
@@ -84,12 +84,12 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="mt-1.5 w-full rounded-xl border border-black/[0.1] bg-white px-3.5 py-2.5 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
+                className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
               />
             </div>
 
             {error && (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                 {error}
               </p>
             )}
@@ -97,7 +97,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111111] py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#111111] py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <>

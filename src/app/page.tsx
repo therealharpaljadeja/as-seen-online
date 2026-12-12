@@ -9,6 +9,7 @@ import {
   Zap,
 } from "kubai-icons-react/line";
 import { getCurrentUser } from "@/lib/auth";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export default async function HomePage() {
             {user ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-neutral-800"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3.5 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-neutral-800"
               >
                 Open dashboard
                 <ArrowRight size={13} strokeWidth={2} />
@@ -43,13 +44,13 @@ export default async function HomePage() {
               <>
                 <Link
                   href="/login"
-                  className="rounded-full px-3.5 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-[#111111]"
+                  className="rounded-lg px-3 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-[#111111]"
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-neutral-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3.5 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-neutral-800"
                 >
                   Get started
                   <ArrowRight size={13} strokeWidth={2} />
@@ -69,9 +70,15 @@ export default async function HomePage() {
 
         <div className="relative mx-auto max-w-5xl px-6 pb-24 pt-20 sm:pt-24">
           <div className="mx-auto max-w-2xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white px-3.5 py-1 text-xs font-medium text-neutral-600 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <div className="inline-flex items-center gap-2 rounded-lg border border-black/[0.08] bg-white px-3 py-1 text-xs font-medium text-neutral-600 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
               <Sparkles size={13} strokeWidth={1.8} />
-              <span>Powered by Oriane · TikTok, Instagram &amp; YouTube</span>
+              <span>Powered by Oriane</span>
+              <span className="text-neutral-300">·</span>
+              <span className="inline-flex items-center gap-1.5 text-[#111111]">
+                <PlatformIcon platform="tiktok" className="h-3 w-3" />
+                <PlatformIcon platform="instagram" className="h-3 w-3" />
+                <PlatformIcon platform="youtube" className="h-3.5 w-3.5" />
+              </span>
             </div>
 
             <h1 className="mt-6 text-4xl font-semibold tracking-[-0.035em] text-[#111111] sm:text-[54px] sm:leading-[1.06]">
@@ -87,7 +94,7 @@ export default async function HomePage() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href={user ? "/dashboard" : "/signup"}
-                className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-6 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-neutral-800"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-neutral-800"
               >
                 {user ? "Go to your walls" : "Create your first wall"}
                 <ArrowRight size={15} strokeWidth={2} />
@@ -95,7 +102,7 @@ export default async function HomePage() {
               {!user && (
                 <Link
                   href="/login"
-                  className="inline-flex items-center rounded-full border border-black/[0.1] bg-white px-6 py-2.5 text-sm font-medium text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:bg-[#FAFAFA]"
+                  className="inline-flex items-center rounded-lg border border-black/[0.1] bg-white px-5 py-2.5 text-sm font-medium text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:bg-[#FAFAFA]"
                 >
                   Sign in
                 </Link>
@@ -104,14 +111,14 @@ export default async function HomePage() {
           </div>
 
           {/* Minimal Embed Snippet Showcase */}
-          <div className="mx-auto mt-14 max-w-3xl rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+          <div className="mx-auto mt-14 max-w-3xl rounded-xl border border-black/[0.08] bg-[#FAFAFA] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
             <div className="rounded-xl border border-black/[0.06] bg-white p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] pb-3.5">
                 <div className="flex items-center gap-2 text-xs font-medium text-neutral-600">
                   <Code size={14} strokeWidth={1.8} />
                   <span>Universal HTML Embed</span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600">
                   <Zap size={11} strokeWidth={2} />
                   0 Oriane API calls per visitor
                 </span>
@@ -134,7 +141,7 @@ export default async function HomePage() {
 
           {/* 3 Minimal Value Cards */}
           <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-black/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+            <div className="rounded-xl border border-black/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-100 text-[#111111]">
                 <Sparkles size={17} strokeWidth={1.8} />
               </div>
@@ -148,7 +155,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-black/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+            <div className="rounded-xl border border-black/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-100 text-[#111111]">
                 <DatabaseCheck size={17} strokeWidth={1.8} />
               </div>
@@ -161,7 +168,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-black/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+            <div className="rounded-xl border border-black/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-100 text-[#111111]">
                 <Code size={17} strokeWidth={1.8} />
               </div>
