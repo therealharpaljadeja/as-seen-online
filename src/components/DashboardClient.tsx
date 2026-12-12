@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -28,6 +28,7 @@ import {
   Sync,
   Tag,
   Trash,
+  X,
 } from "kubai-icons-react/line";
 import { CouponDropdown } from "@/components/CouponDropdown";
 import { DashboardAccountFooter } from "@/components/DashboardAccountFooter";
@@ -92,6 +93,12 @@ export function DashboardClient({
   const [savingSettings, setSavingSettings] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 3800);
+    return () => clearTimeout(t);
+  }, [notice]);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Manual coupon add state
@@ -438,16 +445,16 @@ export function DashboardClient({
     : "";
 
   return (
-    <div className="flex min-h-screen bg-white text-[#0e0f10]">
-      {/* Left Sidebar (Contrast Fog rail) */}
-      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col justify-between border-r border-[#e6e6ec] bg-[#f4f4f8] p-4">
+    <div className="flex min-h-screen bg-[#f9f4f2] text-[#2d2c2b]">
+      {/* Left Sidebar (Headspace Pure White rail on Page Cream canvas) */}
+      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col justify-between border-r border-[#e2ded9] bg-white p-4">
         <div>
           <Link
             href="/"
-            className="flex items-center gap-2.5 px-2 py-1.5 text-sm font-semibold tracking-tight text-[#0e0f10]"
+            className="flex items-center gap-2.5 px-2 py-1.5 text-sm font-semibold tracking-tight text-[#2d2c2b]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#ff5065] text-white">
-              <Play size={13} strokeWidth={2.2} />
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f47d31] text-white">
+              <Play size={12} strokeWidth={2.2} />
             </span>
             <span>As Seen Online</span>
           </Link>
@@ -459,19 +466,19 @@ export function DashboardClient({
               setError(null);
               setNotice(null);
             }}
-            className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#ff5065] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#ff5c35] cursor-pointer"
+            className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0061ef] px-3 py-2 text-xs font-medium text-white shadow-[0_2px_0_rgba(65,61,69,0.18)] transition-colors hover:bg-[#0052cc] cursor-pointer"
           >
             <Plus size={14} strokeWidth={2} />
             New Video Wall
           </button>
 
           <div className="mt-6">
-            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-[#63605d]">
               Your Walls
             </p>
             <div className="mt-2 space-y-1">
               {bundles.length === 0 ? (
-                <p className="px-2.5 py-2 text-xs text-neutral-400">
+                <p className="px-2.5 py-2 text-xs text-[#63605d]">
                   No video walls yet
                 </p>
               ) : (
@@ -491,16 +498,21 @@ export function DashboardClient({
                       }}
                       className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-all cursor-pointer ${
                         active
-                          ? "bg-[#ffe9eb] font-medium text-[#ff5065]"
-                          : "text-[#666666] hover:bg-white hover:text-[#0e0f10]"
+                          ? "bg-[#2d2c2b] font-medium text-white shadow-[0_2px_0_rgba(65,61,69,0.2)]"
+                          : "text-[#44423f] hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
                       }`}
                     >
-                      <span className="truncate">{wall.name}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        {active && (
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffce00]" />
+                        )}
+                        <span className="truncate">{wall.name}</span>
+                      </span>
                       <span
                         className={`ml-2 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
                           active
-                            ? "bg-white text-[#ff5065]"
-                            : "bg-white/80 text-[#7a7b7c]"
+                            ? "bg-white/15 text-white"
+                            : "bg-[#f9f4f2] text-[#63605d]"
                         }`}
                       >
                         {shown}
@@ -511,26 +523,26 @@ export function DashboardClient({
               )}
             </div>
           </div>
-          <div className="mt-6 border-t border-black/[0.06] pt-4">
-            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+          <div className="mt-6 border-t border-[#e2ded9] pt-4">
+            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-[#63605d]">
               Integrations
             </p>
             <Link
               href="/shopify"
-              className="mt-2 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-neutral-600 transition-colors hover:bg-black/[0.04] hover:text-[#0e0f10]"
+              className="mt-2 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-[#44423f] transition-colors hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
             >
               <span className="inline-flex items-center gap-2">
                 <ShoppingBag size={14} strokeWidth={1.8} />
                 Shopify App
               </span>
-              <span className="rounded-md bg-[#ffe9eb] px-1.5 py-0.5 text-[10px] font-medium text-[#ff5065]">
+              <span className="rounded-md bg-[#ffce00] px-1.5 py-0.5 text-[10px] font-semibold text-[#2d2c2b]">
                 OS 2.0
               </span>
             </Link>
           </div>
         </div>
 
-        <div className="border-t border-black/[0.06] pt-3.5">
+        <div className="border-t border-[#e2ded9] pt-3.5">
           <DashboardAccountFooter
             user={user}
             onFallbackSignOut={handleSignOut}
@@ -556,7 +568,7 @@ export function DashboardClient({
                 <button
                   type="button"
                   onClick={() => setCreating(false)}
-                  className="rounded-lg border border-[#e6e6ec] px-3 py-1.5 text-xs text-neutral-600 hover:bg-[#f4f4f8] cursor-pointer"
+                  className="rounded-lg border border-[#e2ded9] px-3 py-1.5 text-xs text-neutral-600 hover:bg-[#f9f4f2] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -578,7 +590,7 @@ export function DashboardClient({
                     value={newProduct}
                     onChange={(e) => setNewProduct(e.target.value)}
                     placeholder="e.g. TRMNL X"
-                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                   />
                 </div>
                 <div>
@@ -590,7 +602,7 @@ export function DashboardClient({
                     value={newHeading}
                     onChange={(e) => setNewHeading(e.target.value)}
                     placeholder="As Seen Online"
-                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                   />
                 </div>
               </div>
@@ -605,7 +617,7 @@ export function DashboardClient({
                   value={newQuery}
                   onChange={(e) => setNewQuery(e.target.value)}
                   placeholder="e.g. trmnl, trmnl x"
-                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                 />
               </div>
 
@@ -618,7 +630,7 @@ export function DashboardClient({
                   value={newContext}
                   onChange={(e) => setNewContext(e.target.value)}
                   placeholder="e.g. e-ink, display, dashboard, desk, smart home"
-                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                 />
               </div>
 
@@ -631,7 +643,7 @@ export function DashboardClient({
                   value={newSubheading}
                   onChange={(e) => setNewSubheading(e.target.value)}
                   placeholder="Real creators sharing their experience"
-                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                 />
               </div>
 
@@ -652,8 +664,8 @@ export function DashboardClient({
                           }
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                             active
-                              ? "border-[#ff5065] bg-[#ff5065] text-white"
-                              : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f4f4f8]"
+                              ? "border-[#0061ef] bg-[#0061ef] text-white"
+                              : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f9f4f2]"
                           }`}
                         >
                           <PlatformIcon platform={p} className="h-3 w-3" />
@@ -671,7 +683,7 @@ export function DashboardClient({
                   <select
                     value={newMaxVideos}
                     onChange={(e) => setNewMaxVideos(Number(e.target.value))}
-                    className="mt-1.5 w-full rounded-lg border border-[#e6e6ec] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff5065]"
+                    className="mt-1.5 w-full rounded-lg border border-[#e2ded9] bg-white px-3 py-2 text-sm outline-none focus:border-[#0061ef]"
                   >
                     {[6, 12, 18, 24].map((n) => (
                       <option key={n} value={n}>
@@ -695,8 +707,8 @@ export function DashboardClient({
                         onClick={() => setNewLayout(l)}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
                           newLayout === l
-                            ? "border-[#ff5065] bg-[#ff5065] text-white"
-                            : "border-[#e6e6ec] text-neutral-600 hover:bg-[#f4f4f8]"
+                            ? "border-[#0061ef] bg-[#0061ef] text-white"
+                            : "border-[#e2ded9] text-neutral-600 hover:bg-[#f9f4f2]"
                         }`}
                       >
                         {l}
@@ -716,8 +728,8 @@ export function DashboardClient({
                         onClick={() => setNewTheme(t)}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
                           newTheme === t
-                            ? "border-[#ff5065] bg-[#ff5065] text-white"
-                            : "border-[#e6e6ec] text-neutral-600 hover:bg-[#f4f4f8]"
+                            ? "border-[#0061ef] bg-[#0061ef] text-white"
+                            : "border-[#e2ded9] text-neutral-600 hover:bg-[#f9f4f2]"
                         }`}
                       >
                         {t}
@@ -746,7 +758,7 @@ export function DashboardClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ff5065] py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#ff5c35] disabled:opacity-50 cursor-pointer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0061ef] py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
               >
                 {submitting && <Loader size={15} strokeWidth={2} className="animate-spin" />}
                 {submitting
@@ -756,168 +768,154 @@ export function DashboardClient({
             </form>
           </div>
         ) : (
-          <div className="mx-auto max-w-6xl px-8 py-8">
-            {/* Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e6e6ec] pb-5">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <h1 className="text-xl font-semibold tracking-tight">
-                    {selected.wall.name}
-                  </h1>
-                  <span className="rounded-md border border-[#e6e6ec] bg-[#f4f4f8] px-2 py-0.5 font-mono text-[11px] text-neutral-500">
-                    {selected.wall.slug}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-neutral-500">
-                  Query: <span className="text-[#0e0f10]">{selected.wall.query}</span>
-                  {selected.wall.contextTerms && (
-                    <>
-                      {" "}
-                      · Context:{" "}
-                      <span className="text-[#0e0f10]">
-                        {selected.wall.contextTerms}
+          <div>
+            {/* Unified Sticky Workspace Header (Pro SaaS: Title + Inline Meta + Actions + Integrated Tabs) */}
+            <header className="sticky top-0 z-20 border-b border-[#e2ded9] bg-white">
+              <div className="mx-auto max-w-6xl px-8 pt-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h1 className="text-lg font-semibold tracking-tight text-[#2d2c2b]">
+                        {selected.wall.name}
+                      </h1>
+                      <span className="rounded-md border border-[#e2ded9] bg-[#f9f4f2] px-2 py-0.5 font-mono text-[11px] text-[#63605d]">
+                        {selected.wall.slug}
                       </span>
-                    </>
-                  )}
-                </p>
-              </div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        Cached
+                      </span>
+                    </div>
 
-              <div className="flex items-center gap-2">
-                <a
-                  href={`/embed/${selected.wall.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-[#f4f4f8] hover:text-[#0e0f10]"
-                >
-                  Open standalone
-                  <ExternalLink size={13} strokeWidth={1.8} />
-                </a>
-                <button
-                  type="button"
-                  disabled={refreshing}
-                  onClick={() => handleRefreshOriane(selected.wall.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff5065] px-3 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#ff5c35] disabled:opacity-50 cursor-pointer"
-                >
-                  <Sync
-                    size={13}
-                    strokeWidth={2}
-                    className={refreshing ? "animate-spin" : ""}
-                  />
-                  {refreshing ? "Refreshing..." : "Refresh from Oriane"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteWall(selected.wall.id)}
-                  aria-label="Delete wall"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/[0.09] text-neutral-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
-                >
-                  <Trash size={14} strokeWidth={1.8} />
-                </button>
-              </div>
-            </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#63605d]">
+                      <span className="inline-flex items-center gap-1">
+                        <Film size={12} strokeWidth={1.8} />
+                        <strong className="font-medium text-[#2d2c2b] tabular-nums">
+                          {visibleVideos.length}
+                        </strong>
+                        <span>/ {selected.videos.length} videos</span>
+                      </span>
+                      <span className="text-[#c6c1b9]">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock size={12} strokeWidth={1.8} />
+                        <span>
+                          {selected.wall.cachedAt
+                            ? `Synced ${formatRelativeDate(selected.wall.cachedAt)}`
+                            : "Not synced yet"}
+                        </span>
+                      </span>
+                      <span className="text-[#c6c1b9]">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <DatabaseCheck size={12} strokeWidth={1.8} className="text-emerald-600" />
+                        <span>0 Oriane calls/visit</span>
+                      </span>
+                      <span className="hidden text-[#c6c1b9] lg:inline">·</span>
+                      <span className="hidden truncate max-w-xs lg:inline" title={selected.wall.query}>
+                        Query: <span className="text-[#2d2c2b]">{selected.wall.query}</span>
+                      </span>
+                    </div>
+                  </div>
 
-            {/* Compact Status / Cache KPI Row */}
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-black/[0.07] bg-[#f4f4f8]/70 p-4">
-                <div className="flex items-center justify-between text-xs text-neutral-500">
-                  <span>Cached Videos</span>
-                  <Film size={14} strokeWidth={1.7} className="text-neutral-400" />
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`/embed/${selected.wall.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2ded9] bg-white px-3 py-1.5 text-xs font-medium text-[#44423f] transition-colors hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
+                    >
+                      Open standalone
+                      <ExternalLink size={13} strokeWidth={1.8} />
+                    </a>
+                    <button
+                      type="button"
+                      disabled={refreshing}
+                      onClick={() => handleRefreshOriane(selected.wall.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0061ef] px-3 py-1.5 text-xs font-medium text-white shadow-[0_2px_0_rgba(65,61,69,0.18)] transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
+                    >
+                      <Sync
+                        size={13}
+                        strokeWidth={2}
+                        className={refreshing ? "animate-spin" : ""}
+                      />
+                      {refreshing ? "Refreshing..." : "Refresh from Oriane"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteWall(selected.wall.id)}
+                      aria-label="Delete wall"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e2ded9] text-[#63605d] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                    >
+                      <Trash size={14} strokeWidth={1.8} />
+                    </button>
+                  </div>
                 </div>
-                <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
-                  {visibleVideos.length}
-                  <span className="ml-1.5 text-xs font-normal text-neutral-400">
-                    / {selected.videos.length} fetched
-                  </span>
-                </p>
-              </div>
-              <div className="rounded-xl border border-black/[0.07] bg-[#f4f4f8]/70 p-4">
-                <div className="flex items-center justify-between text-xs text-neutral-500">
-                  <span>Last Synced with Oriane</span>
-                  <Clock size={14} strokeWidth={1.7} className="text-neutral-400" />
-                </div>
-                <p className="mt-1.5 text-sm font-semibold text-[#0e0f10]">
-                  {selected.wall.cachedAt
-                    ? formatRelativeDate(selected.wall.cachedAt)
-                    : "Not synced yet"}
-                </p>
-                <p className="mt-0.5 text-[11px] tabular-nums text-neutral-400">
-                  {selected.wall.orianeRequestCount} Oriane sync
-                  {selected.wall.orianeRequestCount === 1 ? "" : "s"} total
-                </p>
-              </div>
-              <div className="rounded-xl border border-black/[0.07] bg-[#f4f4f8]/70 p-4">
-                <div className="flex items-center justify-between text-xs text-neutral-500">
-                  <span>Visitor Embed Mode</span>
-                  <DatabaseCheck size={14} strokeWidth={1.7} className="text-emerald-600" />
-                </div>
-                <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  Served from Cache
-                </p>
-                <p className="mt-0.5 text-[11px] text-neutral-400">
-                  0 Oriane API calls on visitor page load
-                </p>
-              </div>
-            </div>
 
-            {(notice || error) && (
-              <div
-                className={`mt-4 rounded-xl border px-4 py-2.5 text-xs ${
-                  error
-                    ? "border-red-200 bg-red-50 text-red-700"
-                    : "border-black/[0.07] bg-[#f4f4f8] text-neutral-700"
-                }`}
-              >
-                {error || notice}
+                {/* Single-Level Integrated Workspace Tabs */}
+                <nav className="mt-4 -mb-px flex items-center gap-1 overflow-x-auto">
+                  {(
+                    [
+                      { id: "preview", label: "Preview", icon: LayoutDashboard },
+                      { id: "curate", label: "Curate Videos", icon: Film },
+                      {
+                        id: "coupons",
+                        label: "Coupons",
+                        count: visibleCoupons.length,
+                        icon: Tag,
+                      },
+                      { id: "embed", label: "Embed Code", icon: Code },
+                      { id: "settings", label: "Query & Settings", icon: Settings },
+                    ] as const
+                  ).map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`relative inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "border-[#2d2c2b] text-[#2d2c2b]"
+                            : "border-transparent text-[#63605d] hover:text-[#2d2c2b]"
+                        }`}
+                      >
+                        <Icon size={13.5} strokeWidth={1.8} />
+                        <span>{tab.label}</span>
+                        {"count" in tab && (
+                          <span
+                            className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                              active
+                                ? "bg-[#2d2c2b] text-white"
+                                : "bg-[#f9f4f2] text-[#63605d]"
+                            }`}
+                          >
+                            {tab.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
               </div>
-            )}
+            </header>
 
-            {/* Tabs */}
-            <div className="mt-6 flex items-center gap-1 border-b border-black/[0.06]">
-              {(
-                [
-                  { id: "preview", label: "Preview", icon: LayoutDashboard },
-                  { id: "curate", label: "Curate Videos", icon: Film },
-                  {
-                    id: "coupons",
-                    label: `Coupons (${visibleCoupons.length})`,
-                    icon: Tag,
-                  },
-                  { id: "embed", label: "Embed Code", icon: Code },
-                  { id: "settings", label: "Query & Settings", icon: Settings },
-                ] as const
-              ).map((tab) => {
-                const Icon = tab.icon;
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                      active
-                        ? "border-[#ff5065] text-[#0e0f10]"
-                        : "border-transparent text-neutral-500 hover:text-[#0e0f10]"
-                    }`}
-                  >
-                    <Icon size={14} strokeWidth={1.8} />
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Tab Content */}
-            <div className="mt-6">
+            {/* Tab Content on Warm Page Cream Canvas */}
+            <div className="mx-auto max-w-6xl px-8 py-6">
               {activeTab === "preview" && (
-                <div>
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-neutral-500">
-                      Live preview of your embeddable component. Click any video to
-                      test playback.
-                    </p>
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex items-center rounded-lg border border-black/[0.08] bg-[#f4f4f8] p-0.5 text-xs">
+                <div className="overflow-hidden rounded-xl border border-[#e2ded9] bg-white shadow-[0_1px_3px_rgba(45,44,43,0.05)]">
+                  {/* Integrated Preview Frame Chrome (No nested floating tab rows) */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2ded9] bg-[#f9f4f2]/80 px-4 py-2.5">
+                    <div className="flex items-center gap-2 text-xs text-[#63605d]">
+                      <span className="h-2 w-2 rounded-full bg-[#f47d31]" />
+                      <span className="font-medium text-[#2d2c2b]">Live Embed Preview</span>
+                      <span className="hidden text-[#c6c1b9] sm:inline">·</span>
+                      <span className="hidden text-[11px] sm:inline">
+                        Changes auto-save to Shopify & embeds
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px]">
                         {(["masonry", "grid", "carousel"] as WallLayout[]).map(
                           (l) => (
                             <button
@@ -928,25 +926,28 @@ export function DashboardClient({
                                   layout: l,
                                 })
                               }
-                              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 capitalize transition-all cursor-pointer ${
+                              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
                                 selected.wall.layout === l
-                                  ? "bg-white font-medium text-[#0e0f10] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                                  : "text-neutral-500 hover:text-[#0e0f10]"
+                                  ? "bg-[#2d2c2b] font-medium text-white"
+                                  : "text-[#63605d] hover:text-[#2d2c2b]"
                               }`}
                             >
                               {l === "masonry" ? (
-                                <Columns size={12} strokeWidth={1.8} />
+                                <Columns size={11.5} strokeWidth={1.8} />
                               ) : l === "grid" ? (
-                                <Grid size={12} strokeWidth={1.8} />
+                                <Grid size={11.5} strokeWidth={1.8} />
                               ) : (
-                                <Layers size={12} strokeWidth={1.8} />
+                                <Layers size={11.5} strokeWidth={1.8} />
                               )}
                               {l}
                             </button>
                           )
                         )}
                       </div>
-                      <div className="flex items-center rounded-lg border border-black/[0.08] bg-[#f4f4f8] p-0.5 text-xs">
+
+                      <div className="h-4 w-px bg-[#e2ded9]" />
+
+                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px]">
                         {(["light", "dark"] as WallTheme[]).map((t) => (
                           <button
                             key={t}
@@ -956,16 +957,16 @@ export function DashboardClient({
                                 theme: t,
                               })
                             }
-                            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 capitalize transition-all cursor-pointer ${
+                            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
                               selected.wall.theme === t
-                                ? "bg-white font-medium text-[#0e0f10] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                                : "text-neutral-500 hover:text-[#0e0f10]"
+                                ? "bg-[#2d2c2b] font-medium text-white"
+                                : "text-[#63605d] hover:text-[#2d2c2b]"
                             }`}
                           >
                             {t === "light" ? (
-                              <Sun size={12} strokeWidth={1.8} />
+                              <Sun size={11.5} strokeWidth={1.8} />
                             ) : (
-                              <Moon size={12} strokeWidth={1.8} />
+                              <Moon size={11.5} strokeWidth={1.8} />
                             )}
                             {t}
                           </button>
@@ -974,23 +975,21 @@ export function DashboardClient({
                     </div>
                   </div>
 
-                  <div className="overflow-hidden rounded-xl border border-black/[0.07]">
-                    <VideoWall
-                      heading={selected.wall.heading}
-                      subheading={selected.wall.subheading}
-                      layout={selected.wall.layout}
-                      theme={selected.wall.theme}
-                      videos={visibleVideos}
-                      compact
-                    />
-                  </div>
+                  <VideoWall
+                    heading={selected.wall.heading}
+                    subheading={selected.wall.subheading}
+                    layout={selected.wall.layout}
+                    theme={selected.wall.theme}
+                    videos={visibleVideos}
+                    compact
+                  />
                 </div>
               )}
 
               {activeTab === "curate" && (
                 <div className="overflow-hidden rounded-xl border border-black/[0.07]">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#e6e6ec] bg-[#f4f4f8] text-neutral-500">
+                    <thead className="border-b border-[#e2ded9] bg-[#f9f4f2] text-neutral-500">
                       <tr>
                         <th className="px-4 py-3 font-medium">Video</th>
                         <th className="px-4 py-3 font-medium">Platform</th>
@@ -1019,7 +1018,7 @@ export function DashboardClient({
                                 <div className="h-12 w-9 shrink-0 rounded-md bg-neutral-200" />
                               )}
                               <div className="min-w-0 max-w-md">
-                                <p className="font-medium text-[#0e0f10]">
+                                <p className="font-medium text-[#2d2c2b]">
                                   @{v.profileHandle}
                                 </p>
                                 <p className="mt-0.5 line-clamp-2 text-neutral-500">
@@ -1029,7 +1028,7 @@ export function DashboardClient({
                             </div>
                           </td>
                           <td className="px-4 py-3 text-neutral-700">
-                            <span className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.07] bg-[#f4f4f8] px-2 py-0.5 text-[11px] font-medium">
+                            <span className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.07] bg-[#f9f4f2] px-2 py-0.5 text-[11px] font-medium">
                               <PlatformIcon platform={v.platform} className="h-3 w-3" />
                               {platformLabel(v.platform)}
                             </span>
@@ -1052,8 +1051,8 @@ export function DashboardClient({
                                 title={v.pinned ? "Unpin" : "Pin to top"}
                                 className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] cursor-pointer ${
                                   v.pinned
-                                    ? "border-[#ff5065] bg-[#ff5065] text-white"
-                                    : "border-[#e6e6ec] text-neutral-600 hover:bg-[#f4f4f8]"
+                                    ? "border-[#0061ef] bg-[#0061ef] text-white"
+                                    : "border-[#e2ded9] text-neutral-600 hover:bg-[#f9f4f2]"
                                 }`}
                               >
                                 <Pin size={12} strokeWidth={1.8} />
@@ -1066,7 +1065,7 @@ export function DashboardClient({
                                     hidden: !v.hidden,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 rounded-md border border-black/[0.09] px-2 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#f4f4f8] cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-md border border-black/[0.09] px-2 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#f9f4f2] cursor-pointer"
                               >
                                 {v.hidden ? (
                                   <>
@@ -1082,7 +1081,7 @@ export function DashboardClient({
                                 href={v.watchUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-black/[0.09] text-neutral-500 transition-colors hover:text-[#0e0f10]"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-black/[0.09] text-neutral-500 transition-colors hover:text-[#2d2c2b]"
                               >
                                 <ExternalLink size={12} strokeWidth={1.8} />
                               </a>
@@ -1116,9 +1115,9 @@ export function DashboardClient({
                   {/* Manual Add Coupon Form */}
                   <form
                     onSubmit={handleAddCoupon}
-                    className="rounded-xl border border-black/[0.07] bg-[#f4f4f8]/70 p-4"
+                    className="rounded-xl border border-black/[0.07] bg-[#f9f4f2]/70 p-4"
                   >
-                    <p className="text-xs font-semibold text-[#0e0f10]">
+                    <p className="text-xs font-semibold text-[#2d2c2b]">
                       Add a Creator Coupon Code
                     </p>
                     <p className="mt-0.5 text-[11px] text-neutral-500">
@@ -1132,28 +1131,28 @@ export function DashboardClient({
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value)}
                         placeholder="Code (e.g. TRMNL10)"
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 font-mono text-xs uppercase outline-none focus:border-[#ff5065]"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 font-mono text-xs uppercase outline-none focus:border-[#0061ef]"
                       />
                       <input
                         type="text"
                         value={couponDiscount}
                         onChange={(e) => setCouponDiscount(e.target.value)}
                         placeholder="Offer (e.g. 10% off)"
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#ff5065]"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#0061ef]"
                       />
                       <input
                         type="text"
                         value={couponHandle}
                         onChange={(e) => setCouponHandle(e.target.value)}
                         placeholder="@creatorhandle"
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#ff5065]"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#0061ef]"
                       />
                       <select
                         value={couponPlatform}
                         onChange={(e) =>
                           setCouponPlatform(e.target.value as Platform)
                         }
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#ff5065]"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#0061ef]"
                       >
                         <option value="tiktok">TikTok</option>
                         <option value="instagram">Instagram</option>
@@ -1162,7 +1161,7 @@ export function DashboardClient({
                       <button
                         type="submit"
                         disabled={addingCoupon}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#ff5065] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#ff5c35] disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0061ef] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
                       >
                         <Plus size={13} strokeWidth={2} />
                         {addingCoupon ? "Adding..." : "Add Code"}
@@ -1173,7 +1172,7 @@ export function DashboardClient({
                   {/* Coupon Curation Table */}
                   <div className="overflow-hidden rounded-xl border border-black/[0.07]">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-black/[0.06] bg-[#f4f4f8] text-neutral-500">
+                      <thead className="border-b border-black/[0.06] bg-[#f9f4f2] text-neutral-500">
                         <tr>
                           <th className="px-4 py-3 font-medium">Code</th>
                           <th className="px-4 py-3 font-medium">Creator</th>
@@ -1203,7 +1202,7 @@ export function DashboardClient({
                               className={c.hidden ? "bg-neutral-50/70 opacity-60" : ""}
                             >
                               <td className="px-4 py-3">
-                                <span className="rounded-md border border-black/[0.08] bg-[#f4f4f8] px-2 py-0.5 font-mono text-xs font-semibold text-[#0e0f10]">
+                                <span className="rounded-md border border-black/[0.08] bg-[#f9f4f2] px-2 py-0.5 font-mono text-xs font-semibold text-[#2d2c2b]">
                                   {c.code}
                                 </span>
                                 {c.discountText && (
@@ -1212,11 +1211,11 @@ export function DashboardClient({
                                   </span>
                                 )}
                               </td>
-                              <td className="px-4 py-3 font-medium text-[#0e0f10]">
+                              <td className="px-4 py-3 font-medium text-[#2d2c2b]">
                                 @{c.profileHandle}
                               </td>
                               <td className="px-4 py-3 text-neutral-700">
-                                <span className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.07] bg-[#f4f4f8] px-2 py-0.5 text-[11px] font-medium">
+                                <span className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.07] bg-[#f9f4f2] px-2 py-0.5 text-[11px] font-medium">
                                   <PlatformIcon
                                     platform={c.platform}
                                     className="h-3 w-3"
@@ -1238,7 +1237,7 @@ export function DashboardClient({
                                         !c.hidden
                                       )
                                     }
-                                    className="inline-flex items-center gap-1 rounded-md border border-black/[0.09] px-2 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#f4f4f8] cursor-pointer"
+                                    className="inline-flex items-center gap-1 rounded-md border border-black/[0.09] px-2 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#f9f4f2] cursor-pointer"
                                   >
                                     {c.hidden ? (
                                       <>
@@ -1301,13 +1300,13 @@ export function DashboardClient({
                     copied={copiedKey === "iframe"}
                     onCopy={() => copySnippet("iframe", iframeSnippet)}
                   />
-                  <div className="rounded-xl border border-[#e6e6ec] bg-[#f4f4f8] p-4 text-xs text-neutral-600">
+                  <div className="rounded-xl border border-[#e2ded9] bg-[#f9f4f2] p-4 text-xs text-neutral-600">
                     Public cached JSON endpoint:{" "}
                     <a
                       href={`/api/public/walls/${selected.wall.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-[#0e0f10] underline"
+                      className="font-mono text-[#2d2c2b] underline"
                     >
                       {origin}/api/public/walls/{selected.wall.slug}
                     </a>
@@ -1326,7 +1325,7 @@ export function DashboardClient({
                         type="text"
                         value={editHeading}
                         onChange={(e) => setEditHeading(e.target.value)}
-                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                       />
                     </div>
                     <div>
@@ -1337,7 +1336,7 @@ export function DashboardClient({
                         type="text"
                         value={editSubheading}
                         onChange={(e) => setEditSubheading(e.target.value)}
-                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                       />
                     </div>
                   </div>
@@ -1350,7 +1349,7 @@ export function DashboardClient({
                       type="text"
                       value={editQuery}
                       onChange={(e) => setEditQuery(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                     />
                   </div>
 
@@ -1362,7 +1361,7 @@ export function DashboardClient({
                       type="text"
                       value={editContext}
                       onChange={(e) => setEditContext(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                     />
                   </div>
 
@@ -1385,8 +1384,8 @@ export function DashboardClient({
                               }
                               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                                 active
-                                  ? "border-[#ff5065] bg-[#ff5065] text-white"
-                                  : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f4f4f8]"
+                                  ? "border-[#0061ef] bg-[#0061ef] text-white"
+                                  : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f9f4f2]"
                               }`}
                             >
                               <PlatformIcon platform={p} className="h-3 w-3" />
@@ -1403,7 +1402,7 @@ export function DashboardClient({
                       <select
                         value={editMaxVideos}
                         onChange={(e) => setEditMaxVideos(Number(e.target.value))}
-                        className="mt-1.5 w-full rounded-lg border border-[#e6e6ec] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff5065]"
+                        className="mt-1.5 w-full rounded-lg border border-[#e2ded9] bg-white px-3 py-2 text-sm outline-none focus:border-[#0061ef]"
                       >
                         {[6, 12, 18, 24].map((n) => (
                           <option key={n} value={n}>
@@ -1429,7 +1428,7 @@ export function DashboardClient({
                       type="button"
                       disabled={savingSettings}
                       onClick={() => handleSaveSettings(false)}
-                      className="rounded-lg border border-black/[0.1] bg-white px-4 py-2 text-xs font-medium text-[#0e0f10] transition-colors hover:bg-[#f4f4f8] cursor-pointer"
+                      className="rounded-lg border border-black/[0.1] bg-white px-4 py-2 text-xs font-medium text-[#2d2c2b] transition-colors hover:bg-[#f9f4f2] cursor-pointer"
                     >
                       Save settings
                     </button>
@@ -1437,7 +1436,7 @@ export function DashboardClient({
                       type="button"
                       disabled={savingSettings || refreshing}
                       onClick={() => handleSaveSettings(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff5065] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#ff5c35] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0061ef] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#0052cc] cursor-pointer"
                     >
                       {(savingSettings || refreshing) && (
                         <Loader size={13} strokeWidth={2} className="animate-spin" />
@@ -1451,6 +1450,36 @@ export function DashboardClient({
           </div>
         )}
       </main>
+
+      {/* Floating Status Toast (replaces full-width layout-shifting banner) */}
+      {(notice || error) && (
+        <div
+          role="status"
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-[0_10px_30px_rgba(45,44,43,0.14)] ${
+            error
+              ? "border-red-200 bg-red-50 text-red-700"
+              : "border-[#2d2c2b] bg-[#2d2c2b] text-white"
+          }`}
+        >
+          {!error && (
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#ffce00] text-[#2d2c2b]">
+              <Check size={10} strokeWidth={2.6} />
+            </span>
+          )}
+          <span>{error || notice}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setNotice(null);
+            }}
+            aria-label="Dismiss"
+            className="ml-1 rounded p-0.5 opacity-70 transition-opacity hover:opacity-100 cursor-pointer"
+          >
+            <X size={12} strokeWidth={2} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -1472,7 +1501,7 @@ function SnippetCard({
     <div className="overflow-hidden rounded-xl border border-black/[0.07] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
       <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-3.5">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#0e0f10]">
+          <h3 className="text-sm font-semibold tracking-tight text-[#2d2c2b]">
             {title}
           </h3>
           <p className="mt-0.5 text-xs text-neutral-500">{description}</p>
@@ -1480,7 +1509,7 @@ function SnippetCard({
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs font-medium text-[#0e0f10] transition-colors hover:bg-[#f4f4f8] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs font-medium text-[#2d2c2b] transition-colors hover:bg-[#f9f4f2] cursor-pointer"
         >
           {copied ? (
             <>

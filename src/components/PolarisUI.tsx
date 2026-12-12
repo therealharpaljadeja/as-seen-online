@@ -11,9 +11,9 @@ const TONE_STYLES: Record<PolarisTone, { bg: string; text: string; dot?: string 
     dot: "bg-[#047B5D]",
   },
   info: {
-    bg: "bg-[#ffe9eb]",
-    text: "text-[#ff5065]",
-    dot: "bg-[#ff5065]",
+    bg: "bg-[#ffce00]",
+    text: "text-[#2d2c2b]",
+    dot: "bg-[#2d2c2b]",
   },
   warning: {
     bg: "bg-[#FFE6B5]",
@@ -21,8 +21,8 @@ const TONE_STYLES: Record<PolarisTone, { bg: string; text: string; dot?: string 
     dot: "bg-[#B98900]",
   },
   neutral: {
-    bg: "bg-[#f4f4f8]",
-    text: "text-[#666666]",
+    bg: "bg-[#f9f4f2]",
+    text: "text-[#63605d]",
   },
 };
 
@@ -37,7 +37,7 @@ export function PolarisCard({
 }) {
   return (
     <section
-      className={`rounded-xl border border-[#e6e6ec] bg-white shadow-[0_5px_25px_rgba(38,42,62,0.06)] ${padding} ${className}`}
+      className={`rounded-xl border border-[#e2ded9] bg-white shadow-[0_1px_2px_rgba(45,44,43,0.04)] ${padding} ${className}`}
     >
       {children}
     </section>
@@ -85,9 +85,9 @@ export function PolarisButton({
     "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50";
   const styles =
     variant === "primary"
-      ? "bg-[#ff5065] text-white hover:bg-[#ff5c35]"
+      ? "bg-[#0061ef] text-white shadow-[0_2px_0_rgba(65,61,69,0.18)] hover:bg-[#0052cc]"
       : variant === "secondary"
-        ? "border border-[#e6e6ec] bg-white text-[#0e0f10] hover:bg-[#f4f4f8]"
+        ? "border border-[#e2ded9] bg-white text-[#2d2c2b] hover:bg-[#f9f4f2]"
         : "text-[#005BD3] hover:underline px-1.5 py-1";
 
   if (href) {

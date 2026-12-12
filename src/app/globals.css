@@ -9,25 +9,30 @@
 }
 
 :root {
-  /* Contrast color theme — neon coral signal on white silence */
-  --color-signal-coral: #ff5065;
-  --color-ember-wash: #ff7a59;
-  --color-persimmon: #ff5c35;
-  --color-coral-mist: #ffe9eb;
-  --color-carbon-ink: #0e0f10;
+  /* Headspace color theme — sunlit wellness retreat on warm paper */
+  --color-page-cream: #f9f4f2;
   --color-pure-white: #ffffff;
-  --color-fog: #f4f4f8;
-  --color-graphite: #2f3133;
-  --color-slate: #7a7b7c;
-  --color-smoke: #666666;
+  --color-charcoal-ink: #2d2c2b;
+  --color-graphite: #44423f;
+  --color-slate: #4b4c4d;
+  --color-stone: #63605d;
+  --color-driftwood: #c6c1b9;
+  --color-linen: #e2ded9;
+  --color-ash: #d0d0d0;
+  --color-soft-black: #000000;
+  --color-brand-orange: #f47d31;
+  --color-mindful-blue: #0061ef;
+  --color-sunbeam-yellow: #ffce00;
+  --color-deep-indigo: #3b197f;
+  --color-celeste: #00a4ff;
 
-  --background: #ffffff;
-  --foreground: #0e0f10;
-  --muted: #666666;
-  --surface: #f4f4f8;
-  --border: #e6e6ec;
-  --accent: #ff5065;
-  --accent-soft: #ffe9eb;
+  --background: #f9f4f2;
+  --foreground: #2d2c2b;
+  --muted: #63605d;
+  --surface: #ffffff;
+  --border: #e2ded9;
+  --accent: #0061ef;
+  --accent-soft: #ffce00;
 }
 
 @theme inline {

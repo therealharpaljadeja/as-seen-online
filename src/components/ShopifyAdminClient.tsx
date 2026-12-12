@@ -112,7 +112,7 @@ export function ShopifyAdminClient({
 
   return (
     <div
-      className="min-h-screen bg-[#F1F1F1] text-[#303030]"
+      className="min-h-screen bg-[#f9f4f2] text-[#2d2c2b]"
       style={
         {
           fontFamily: '"Intern", -apple-system, BlinkMacSystemFont, sans-serif',
