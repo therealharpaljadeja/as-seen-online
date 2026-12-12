@@ -1,0 +1,88 @@
+{% comment %}
+  As Seen Online — Collapsible Creator Coupon Codes Dropdown App Block
+  Recommended placement: directly beneath the Add to Cart / Buy Now button on Product pages.
+{% endcomment %}
+
+{% assign host_url = block.settings.app_url | strip | remove_last: '/' %}
+{% assign slug = block.settings.wall_slug | strip %}
+
+<div
+  class="aso-shopify-coupons"
+  style="margin-top: {{ block.settings.margin_top }}px; margin-bottom: {{ block.settings.margin_bottom }}px;"
+  {{ block.shopify_attributes }}
+>
+  {% if slug != blank and host_url != blank %}
+    <div
+      data-as-seen-online-coupons="{{ slug | escape }}"
+      data-host="{{ host_url | escape }}"
+      {% if block.settings.theme != 'auto' %}data-theme="{{ block.settings.theme | escape }}"{% endif %}
+      {% if block.settings.default_open %}data-open="true"{% endif %}
+    ></div>
+    <script src="{{ host_url | escape }}/embed.js" async></script>
+  {% elsif request.design_mode %}
+    <div style="border: 1px dashed #c9cccf; border-radius: 12px; padding: 16px; text-align: center; background: #f7f7f7; color: #303030; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
+      <p style="margin: 0 0 4px; font-size: 13px; font-weight: 600;">As Seen Online — Creator Coupon Codes</p>
+      <p style="margin: 0; font-size: 12px; color: #616161;">Enter your App URL and Wall Slug in the block settings to show your collapsible creator coupon dropdown.</p>
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Creator Coupon Codes",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "app_url",
+      "label": "As Seen Online App URL",
+      "default": "https://as-seen-online.vercel.app",
+      "info": "Your deployed Vercel URL (no trailing slash)"
+    },
+    {
+      "type": "text",
+      "id": "wall_slug",
+      "label": "Video Wall Slug",
+      "placeholder": "e.g. trmnl-x",
+      "info": "Matches the wall slug from your As Seen Online dashboard"
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "Color Theme",
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": "Match Dashboard Setting" },
+        { "value": "light", "label": "Light" },
+        { "value": "dark", "label": "Dark" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "default_open",
+      "label": "Expanded by default",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Top Margin",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Bottom Margin",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    }
+  ]
+}
+{% endschema %}
