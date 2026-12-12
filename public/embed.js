@@ -68,16 +68,16 @@
   }
 
   function getStyles(isDark, origin) {
-    var bg = isDark ? "#0B0B0C" : "#FFFFFF";
-    var ink = isDark ? "#FFFFFF" : "#111111";
+    var bg = isDark ? "#0e0f10" : "#FFFFFF";
+    var ink = isDark ? "#FFFFFF" : "#0e0f10";
     var muted = isDark ? "#A1A1AA" : "#666666";
-    var border = isDark ? "rgba(255,255,255,0.12)" : "#EAEAEA";
+    var border = isDark ? "rgba(255,255,255,0.12)" : "#e6e6ec";
 
     return (
       "@font-face { font-family: 'Intern'; src: url('" + origin + "/fonts/Intern.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }" +
-      ":host { all: initial; display: block; width: 100%; font-family: 'Intern', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: " + ink + "; -webkit-font-smoothing: antialiased; line-height: 1.4; }" +
+      ":host { all: initial; display: block !important; width: 100%; font-family: 'Intern', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: " + ink + "; -webkit-font-smoothing: antialiased; line-height: 1.4; }" +
       "* { box-sizing: border-box; }" +
-      ".aso-wrap { background: " + bg + "; color: " + ink + "; border-radius: 12px; padding: 24px 0; font-family: 'Intern', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }" +
+      ".aso-wrap { background: " + bg + "; color: " + ink + "; border-radius: 12px; max-width: 1200px; margin: 0 auto; padding: 24px 20px; font-family: 'Intern', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }" +
       ".aso-head { margin-bottom: 24px; }" +
       ".aso-title { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: " + ink + "; }" +
       ".aso-sub { margin: 6px 0 0; font-size: 14px; color: " + muted + "; }" +
@@ -261,6 +261,10 @@
     var themeOverride = el.getAttribute("data-theme");
     var layoutOverride = el.getAttribute("data-layout");
 
+    // Override storefront resets like Shopify Dawn's `div:empty { display: none; }`
+    el.style.setProperty("display", "block", "important");
+    el.style.setProperty("width", "100%", "important");
+
     var root = el.shadowRoot || (el.attachShadow ? el.attachShadow({ mode: "open" }) : el);
     root.innerHTML =
       '<div style="padding:24px;text-align:center;color:#888;font-family:sans-serif;font-size:13px;">Loading video wall...</div>';
@@ -424,6 +428,10 @@
     var themeOverride = el.getAttribute("data-theme");
     var startOpen = el.getAttribute("data-open") === "true";
 
+    // Override storefront resets like Shopify Dawn's `div:empty { display: none; }`
+    el.style.setProperty("display", "block", "important");
+    el.style.setProperty("width", "100%", "important");
+
     var root = el.shadowRoot || (el.attachShadow ? el.attachShadow({ mode: "open" }) : el);
 
     fetch(origin + "/api/public/walls/" + encodeURIComponent(slug))
@@ -538,6 +546,8 @@
   } else {
     init();
   }
+
+  document.addEventListener("shopify:section:load", init);
 
   if (typeof MutationObserver !== "undefined" && document.body) {
     var mo = new MutationObserver(function () {
