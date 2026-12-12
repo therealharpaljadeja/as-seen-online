@@ -1,12 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Code,
-  DatabaseCheck,
-  Sparkles,
-  Tag,
-  Zap,
-} from "kubai-icons-react/line";
+import { ArrowRight } from "kubai-icons-react/line";
 import { BrandIcon } from "@/components/BrandIcon";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { getCurrentUser } from "@/lib/auth";
@@ -173,9 +166,9 @@ export default async function HomePage() {
   const leftReviewsColB = LEGACY_TEXT_REVIEWS.filter((_, i) => i % 2 === 1);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f9f4f2] text-[#2d2c2b]">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#f9f4f2] text-[#2d2c2b]">
       {/* Headspace White Navigation Bar with Linen Bottom Border */}
-      <header className="sticky top-0 z-30 border-b border-[#e2ded9] bg-white/95 backdrop-blur-md">
+      <header className="z-30 shrink-0 border-b border-[#e2ded9] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
           <Link
             href="/"
@@ -215,9 +208,9 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="min-h-0 flex-1 overflow-hidden">
         {/* Full-Bleed Animated Split-Screen Hero: 30s Text Reviews (Left) vs. 30s Creator Videos (Right) */}
-        <section className="relative h-[700px] lg:h-[calc(100vh-3.5rem)] min-h-[640px] w-full overflow-hidden border-b border-[#e2ded9]">
+        <section className="relative h-full w-full overflow-hidden">
           {/* Decorative Non-Interactive Split Scrolling Background */}
           <div
             aria-hidden="true"
@@ -363,18 +356,7 @@ export default async function HomePage() {
           {/* Centered Floating Pure White Sign-Up Card */}
           <div className="relative z-20 flex h-full items-center justify-center px-4 py-12">
             <div className="w-full max-w-[460px] rounded-xl border border-[#e2ded9] bg-white/95 p-7 sm:p-8 shadow-[0_8px_32px_rgba(45,44,43,0.08)] backdrop-blur-md">
-              <div className="inline-flex items-center gap-2 rounded-lg bg-[#ffce00] px-2.5 py-1 text-[11px] font-semibold text-[#2d2c2b]">
-                <Sparkles size={12} strokeWidth={2} />
-                <span>Replace text reviews</span>
-                <span className="text-[#2d2c2b]/40">·</span>
-                <span className="inline-flex items-center gap-1.5 text-[#2d2c2b]">
-                  <PlatformIcon platform="tiktok" className="h-3 w-3" />
-                  <PlatformIcon platform="instagram" className="h-3 w-3" />
-                  <PlatformIcon platform="youtube" className="h-3.5 w-3.5" />
-                </span>
-              </div>
-
-              <h1 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-[#2d2c2b] sm:text-[34px] sm:leading-[1.12]">
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#2d2c2b] sm:text-[34px] sm:leading-[1.12]">
                 Replace text reviews with real creator videos.
               </h1>
 
@@ -398,76 +380,7 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
-
-        {/* Below-the-Fold Feature & Embed Section (Headspace Warm Cream + White Cards) */}
-        <section className="mx-auto max-w-5xl px-6 py-20">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#e2ded9] bg-white p-6 shadow-[0_1px_2px_rgba(45,44,43,0.04)]">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ffce00] text-[#2d2c2b]">
-                <Sparkles size={17} strokeWidth={1.8} />
-              </div>
-              <h2 className="mt-4 text-sm font-semibold tracking-tight text-[#2d2c2b]">
-                Oriane Video Discovery
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#63605d]">
-                Search captions, transcripts, and hashtags across TikTok,
-                Instagram, and YouTube with automatic cross-platform
-                deduplication.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-[#e2ded9] bg-white p-6 shadow-[0_1px_2px_rgba(45,44,43,0.04)]">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f47d31] text-white">
-                <Tag size={17} strokeWidth={1.8} />
-              </div>
-              <h2 className="mt-4 text-sm font-semibold tracking-tight text-[#2d2c2b]">
-                Creator Coupon Dropdown
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#63605d]">
-                Automatically surface verified creator promo codes from captions
-                and embed a collapsible one-click copy dropdown below Add to
-                Cart.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-[#e2ded9] bg-white p-6 shadow-[0_1px_2px_rgba(45,44,43,0.04)]">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#00a4ff] text-white">
-                <DatabaseCheck size={17} strokeWidth={1.8} />
-              </div>
-              <h2 className="mt-4 text-sm font-semibold tracking-tight text-[#2d2c2b]">
-                Cached Once, Served Fast
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#63605d]">
-                Persisted in Postgres and delivered in an isolated Shadow DOM.
-                Shopper loads never trigger live Oriane API requests.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-10 rounded-xl border border-[#e2ded9] bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(45,44,43,0.04)]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ded9] pb-3.5">
-              <div className="flex items-center gap-2 text-xs font-medium text-[#2d2c2b]">
-                <Code size={14} strokeWidth={1.8} className="text-[#f47d31]" />
-                <span>Universal HTML Embed</span>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#ffce00] px-2 py-0.5 text-[11px] font-semibold text-[#2d2c2b]">
-                <Zap size={11} strokeWidth={2} />
-                Two lines of HTML
-              </span>
-            </div>
-            <pre className="mt-4 overflow-x-auto rounded-lg bg-[#2d2c2b] p-4 font-mono text-xs leading-relaxed text-[#f9f4f2]">
-              <code>{`<div data-as-seen-online="your-product"></div>\n<div data-as-seen-online-coupons="your-product"></div>\n<script src="https://as-seen-online.vercel.app/embed.js" async></script>`}</code>
-            </pre>
-          </div>
-        </section>
       </main>
-
-      <footer className="border-t border-[#e2ded9] bg-[#f9f4f2] py-6">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 text-xs text-[#63605d]">
-          <span>As Seen Online</span>
-          <span>Powered by Oriane API</span>
-        </div>
-      </footer>
     </div>
   );
 }

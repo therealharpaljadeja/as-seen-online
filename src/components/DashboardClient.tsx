@@ -899,20 +899,14 @@ export function DashboardClient({
             {/* Tab Content on Warm Page Cream Canvas */}
             <div className="mx-auto max-w-6xl px-8 py-6">
               {activeTab === "preview" && (
-                <div className="overflow-hidden rounded-xl border border-[#e2ded9] bg-white shadow-[0_1px_3px_rgba(45,44,43,0.05)]">
-                  {/* Integrated Preview Frame Chrome (No nested floating tab rows) */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2ded9] bg-[#f9f4f2]/80 px-4 py-2.5">
-                    <div className="flex items-center gap-2 text-xs text-[#63605d]">
-                      <span className="h-2 w-2 rounded-full bg-[#f47d31]" />
-                      <span className="font-medium text-[#2d2c2b]">Live Embed Preview</span>
-                      <span className="hidden text-[#c6c1b9] sm:inline">·</span>
-                      <span className="hidden text-[11px] sm:inline">
-                        Changes auto-save to Shopify & embeds
+                <div className="space-y-4">
+                  {/* Dashboard Appearance Controls (outside the shopper preview) */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-xs font-medium text-[#63605d]">
+                        Layout
                       </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px]">
+                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px] shadow-[0_1px_2px_rgba(45,44,43,0.03)]">
                         {(["masonry", "grid", "carousel"] as WallLayout[]).map(
                           (l) => (
                             <button
@@ -944,7 +938,10 @@ export function DashboardClient({
 
                       <div className="h-4 w-px bg-[#e2ded9]" />
 
-                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px]">
+                      <span className="text-xs font-medium text-[#63605d]">
+                        Theme
+                      </span>
+                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px] shadow-[0_1px_2px_rgba(45,44,43,0.03)]">
                         {(["light", "dark"] as WallTheme[]).map((t) => (
                           <button
                             key={t}
@@ -970,16 +967,47 @@ export function DashboardClient({
                         ))}
                       </div>
                     </div>
+
+                    <span className="text-[11px] text-[#63605d]">
+                      Auto-saves to Shopify &amp; live embeds
+                    </span>
                   </div>
 
-                  <VideoWall
-                    heading={selected.wall.heading}
-                    subheading={selected.wall.subheading}
-                    layout={selected.wall.layout}
-                    theme={selected.wall.theme}
-                    videos={visibleVideos}
-                    compact
-                  />
+                  {/* Browser-Framed Shopper Embed Stage (Unmistakable Preview Boundary) */}
+                  <div className="overflow-hidden rounded-xl border border-[#e2ded9] bg-white shadow-[0_6px_24px_rgba(45,44,43,0.06)]">
+                    <div className="flex items-center justify-between gap-3 border-b border-[#e2ded9] bg-[#f4f1ee] px-4 py-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#e2ded9]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#e2ded9]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#e2ded9]" />
+                      </div>
+                      <div className="flex max-w-sm flex-1 items-center justify-center rounded-md border border-[#e2ded9] bg-white px-3 py-1 text-[11px] text-[#63605d]">
+                        <span className="truncate font-mono">
+                          yourstore.com/products/{selected.wall.slug}
+                        </span>
+                      </div>
+                      <span className="rounded-md bg-[#2d2c2b]/[0.06] px-2 py-0.5 text-[10px] font-medium text-[#44423f]">
+                        Shopper view
+                      </span>
+                    </div>
+
+                    <div
+                      className={
+                        selected.wall.theme === "dark"
+                          ? "bg-[#0a0a0b] p-2 sm:p-4"
+                          : "bg-white p-2 sm:p-4"
+                      }
+                    >
+                      <VideoWall
+                        heading={selected.wall.heading}
+                        subheading={selected.wall.subheading}
+                        layout={selected.wall.layout}
+                        theme={selected.wall.theme}
+                        videos={visibleVideos}
+                        compact
+                      />
+                    </div>
+                  </div>
                 </div>
               )}
 
