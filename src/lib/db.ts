@@ -476,6 +476,19 @@ export async function getWallVideos(
   return rows.map(parseVideo);
 }
 
+export async function getSamplePublicVideos(limit = 9): Promise<WallVideo[]> {
+  try {
+    const db = await getDb();
+    const rows = await db.query(
+      `SELECT * FROM wall_videos WHERE hidden = 0 AND thumbnail_url IS NOT NULL AND thumbnail_url != '' ORDER BY views_count DESC LIMIT ?`,
+      [limit]
+    );
+    return rows.map(parseVideo);
+  } catch {
+    return [];
+  }
+}
+
 export async function replaceWallVideos(
   wallId: string,
   videos: Omit<WallVideo, "hidden" | "pinned">[]
