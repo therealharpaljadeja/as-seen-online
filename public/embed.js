@@ -56,51 +56,49 @@
     var muted = isDark ? "#A1A1AA" : "#666666";
     var border = isDark ? "rgba(255,255,255,0.12)" : "#EAEAEA";
     var pillBg = isDark ? "rgba(255,255,255,0.08)" : "#F4F4F5";
-    var pillActiveBg = isDark ? "#FFFFFF" : "#111111";
-    var pillActiveInk = isDark ? "#111111" : "#FFFFFF";
 
     return (
       "@font-face { font-family: 'Intern'; src: url('" + origin + "/fonts/Intern.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }" +
       ":host { display: block; font-family: 'Intern', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: " + ink + "; -webkit-font-smoothing: antialiased; }" +
       "* { box-sizing: border-box; }" +
       ".aso-wrap { background: " + bg + "; color: " + ink + "; border-radius: 16px; padding: 24px 0; }" +
-      ".aso-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }" +
+      ".aso-head { margin-bottom: 24px; }" +
       ".aso-title { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }" +
       ".aso-sub { margin: 6px 0 0; font-size: 14px; color: " + muted + "; }" +
-      ".aso-tabs { display: flex; flex-wrap: wrap; gap: 6px; }" +
-      ".aso-tab { border: 0; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; background: " + pillBg + "; color: " + muted + "; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s, color 0.15s; }" +
-      ".aso-tab.active { background: " + pillActiveBg + "; color: " + pillActiveInk + "; }" +
-      ".aso-tab span.cnt { opacity: 0.65; }" +
       ".aso-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }" +
       "@media (max-width: 1024px) { .aso-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }" +
-      "@media (max-width: 720px) { .aso-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }" +
-      "@media (max-width: 480px) { .aso-grid { grid-template-columns: 1fr; } }" +
+      "@media (max-width: 640px) { .aso-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }" +
       ".aso-carousel { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }" +
       ".aso-carousel::-webkit-scrollbar { display: none; }" +
       ".aso-carousel .aso-card { flex: 0 0 250px; scroll-snap-align: start; }" +
       ".aso-masonry { column-count: 4; column-gap: 16px; }" +
       "@media (max-width: 1024px) { .aso-masonry { column-count: 3; } }" +
-      "@media (max-width: 720px) { .aso-masonry { column-count: 2; } }" +
-      "@media (max-width: 480px) { .aso-masonry { column-count: 1; } }" +
-      ".aso-masonry .aso-card { break-inside: avoid; margin-bottom: 16px; }" +
+      "@media (max-width: 640px) { .aso-masonry { column-count: 2; } }" +
+      ".aso-masonry .aso-card { break-inside: avoid; margin-bottom: 20px; }" +
       ".aso-card { display: flex; flex-direction: column; width: 100%; }" +
-      ".aso-media-btn { position: relative; display: block; width: 100%; aspect-ratio: 9 / 14; border: 0; border-radius: 16px; overflow: hidden; background: #111113; padding: 0; text-align: left; cursor: pointer; color: #fff; font-family: inherit; box-shadow: inset 0 0 0 1px " + (isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)") + "; transition: transform 0.2s, box-shadow 0.2s; }" +
-      ".aso-media-btn:hover { box-shadow: 0 12px 28px rgba(0,0,0,0.14), inset 0 0 0 1px " + (isDark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.12)") + "; }" +
+      ".aso-media-wrap { position: relative; width: 100%; }" +
+      ".aso-media-btn { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border: 0; border-radius: 16px; overflow: hidden; background: #111113; padding: 0; text-align: left; cursor: pointer; color: #fff; font-family: inherit; box-shadow: inset 0 0 0 1px " + (isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)") + "; transition: box-shadow 0.2s; }" +
+      ".aso-media-wrap:hover .aso-media-btn { box-shadow: inset 0 0 0 1px " + (isDark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.14)") + "; }" +
       ".aso-thumb { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }" +
-      ".aso-media-btn:hover .aso-thumb { transform: scale(1.03); }" +
-      ".aso-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.08) 45%, transparent 100%); }" +
-      ".aso-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,0.88); color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.28); backdrop-filter: blur(8px); transition: transform 0.2s, background 0.2s; }" +
-      ".aso-media-btn:hover .aso-play { transform: translate(-50%, -50%) scale(1.08); background: #fff; }" +
-      ".aso-dur { position: absolute; top: 10px; right: 10px; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 500; background: rgba(0,0,0,0.56); color: #fff; backdrop-filter: blur(8px); }" +
-      ".aso-meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px; color: #fff; }" +
-      ".aso-cap { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: rgba(255,255,255,0.95); }" +
-      ".aso-stats { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 11px; color: rgba(255,255,255,0.78); }" +
-      ".aso-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 0 2px; }" +
-      ".aso-creator { display: flex; align-items: center; gap: 8px; min-width: 0; }" +
-      ".aso-avatar { width: 24px; height: 24px; border-radius: 999px; object-fit: cover; background: #E5E5E5; flex-shrink: 0; }" +
-      ".aso-avatar-fb { width: 24px; height: 24px; border-radius: 999px; background: " + pillBg + "; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }" +
-      ".aso-handle { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: " + ink + "; }" +
-      ".aso-orig { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 500; color: " + muted + "; text-decoration: none; flex-shrink: 0; transition: background 0.15s, color 0.15s; }" +
+      ".aso-media-wrap:hover .aso-thumb { transform: scale(1.03); }" +
+      ".aso-veil { position: absolute; inset: 0; background: rgba(0,0,0,0.25); opacity: 0; transition: opacity 0.2s ease; }" +
+      ".aso-media-wrap:hover .aso-veil { opacity: 1; }" +
+      ".aso-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 999px; background: rgba(255,255,255,0.88); color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.24); backdrop-filter: blur(8px); transition: transform 0.2s, background 0.2s; }" +
+      ".aso-media-wrap:hover .aso-play { transform: translate(-50%, -50%) scale(1.08); background: #fff; }" +
+      ".aso-dur { position: absolute; top: 10px; left: 10px; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 500; background: rgba(0,0,0,0.6); color: #fff; backdrop-filter: blur(8px); }" +
+      ".aso-hover-orig { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.95); color: #111111; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,0.16); backdrop-filter: blur(8px); opacity: 0; transition: opacity 0.2s ease, background 0.15s; }" +
+      ".aso-media-wrap:hover .aso-hover-orig { opacity: 1; }" +
+      ".aso-hover-orig:hover { background: #ffffff; }" +
+      ".aso-hover-stats { position: absolute; bottom: 10px; left: 10px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 500; background: rgba(0,0,0,0.62); color: #fff; backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }" +
+      ".aso-media-wrap:hover .aso-hover-stats { opacity: 1; }" +
+      ".aso-pin-meta { margin-top: 8px; padding: 0 4px; }" +
+      ".aso-cap-btn { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; border: 0; background: transparent; padding: 0; margin: 0; width: 100%; text-align: left; font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.38; color: " + ink + "; cursor: pointer; }" +
+      ".aso-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }" +
+      ".aso-creator { display: flex; align-items: center; gap: 6px; min-width: 0; }" +
+      ".aso-avatar { width: 20px; height: 20px; border-radius: 999px; object-fit: cover; background: #E5E5E5; flex-shrink: 0; }" +
+      ".aso-avatar-fb { width: 20px; height: 20px; border-radius: 999px; background: " + pillBg + "; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; flex-shrink: 0; }" +
+      ".aso-handle { font-size: 12px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: " + muted + "; }" +
+      ".aso-orig { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 6px; font-size: 11px; font-weight: 500; color: " + muted + "; text-decoration: none; flex-shrink: 0; transition: background 0.15s, color 0.15s; }" +
       ".aso-orig:hover { background: " + pillBg + "; color: " + ink + "; }" +
       ".aso-foot { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: " + muted + "; }" +
       ".aso-foot a { color: inherit; text-decoration: none; }" +
@@ -229,37 +227,10 @@
         var wall = data.wall;
         var allVideos = data.videos || [];
         var isDark = (themeOverride || wall.theme) === "dark";
-        var layout = layoutOverride || wall.layout || "grid";
-        var activeTab = "all";
+        var layout = layoutOverride || wall.layout || "masonry";
+        var masonryRatios = ["3 / 4", "9 / 16", "4 / 5", "2 / 3", "3 / 5", "4 / 5"];
 
         function render() {
-          var counts = { tiktok: 0, instagram: 0, youtube: 0 };
-          allVideos.forEach(function (v) {
-            counts[v.platform] = (counts[v.platform] || 0) + 1;
-          });
-
-          var visible =
-            activeTab === "all"
-              ? allVideos
-              : allVideos.filter(function (v) {
-                  return v.platform === activeTab;
-                });
-
-          var tabsHtml = ["all", "tiktok", "instagram", "youtube"]
-            .map(function (t) {
-              var c = t === "all" ? allVideos.length : counts[t];
-              if (t !== "all" && c === 0) return "";
-              var lbl = t === "all" ? "All" : platformLabel(t);
-              return (
-                '<button type="button" class="aso-tab' +
-                (activeTab === t ? " active" : "") +
-                '" data-tab="' + t + '">' +
-                lbl +
-                ' <span class="cnt">' + c + "</span></button>"
-              );
-            })
-            .join("");
-
           var containerClass =
             layout === "carousel"
               ? "aso-carousel"
@@ -267,23 +238,34 @@
                 ? "aso-masonry"
                 : "aso-grid";
 
-          var cardsHtml = visible
+          var cardsHtml = allVideos
             .map(function (v, i) {
               var dur = fmtDur(v.duration);
               var summary = v.title || v.caption || "";
+              var ratioStyle =
+                layout === "masonry"
+                  ? ' style="aspect-ratio:' + masonryRatios[i % masonryRatios.length] + ';"'
+                  : "";
               return (
                 '<article class="aso-card">' +
-                '<button type="button" class="aso-media-btn" data-idx="' + i + '">' +
+                '<div class="aso-media-wrap">' +
+                '<button type="button" class="aso-media-btn" data-idx="' + i + '"' + ratioStyle + ">" +
                 (v.thumbnailUrl
                   ? '<img class="aso-thumb" referrerpolicy="no-referrer" loading="lazy" src="' + esc(v.thumbnailUrl) + '" alt="' + esc(summary || v.profileHandle) + '" />'
                   : "") +
-                '<div class="aso-scrim"></div>' +
-                '<div class="aso-play"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>' +
+                '<div class="aso-veil"></div>' +
+                '<div class="aso-play"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>' +
                 (dur ? '<span class="aso-dur">' + dur + "</span>" : "") +
-                '<div class="aso-meta">' +
-                (summary ? '<p class="aso-cap">' + esc(summary) + "</p>" : "") +
-                '<div class="aso-stats"><span>' + fmtNum(v.viewsCount) + " views</span><span>" + fmtNum(v.likesCount) + " likes</span></div>" +
-                "</div></button>" +
+                '<div class="aso-hover-stats"><span>' + fmtNum(v.viewsCount) + " views</span><span>&middot;</span><span>" + fmtNum(v.likesCount) + " likes</span></div>" +
+                "</button>" +
+                '<a class="aso-hover-orig" href="' + esc(v.watchUrl) + '" target="_blank" rel="noopener noreferrer" title="Open original on ' + platformLabel(v.platform) + '">' +
+                platformIcon(v.platform) +
+                "<span>" + platformLabel(v.platform) + "</span>" +
+                '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>' +
+                "</a>" +
+                "</div>" +
+                '<div class="aso-pin-meta">' +
+                (summary ? '<button type="button" class="aso-cap-btn" data-idx="' + i + '">' + esc(summary) + "</button>" : "") +
                 '<div class="aso-card-foot">' +
                 '<div class="aso-creator">' +
                 (v.profilePictureUrl
@@ -296,6 +278,7 @@
                 '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>' +
                 "</a>" +
                 "</div>" +
+                "</div>" +
                 "</article>"
               );
             })
@@ -305,13 +288,10 @@
             "<style>" + getStyles(isDark, origin) + "</style>" +
             '<div class="aso-wrap">' +
             '<div class="aso-head">' +
-            "<div>" +
             '<h2 class="aso-title">' + esc(wall.heading || "As Seen Online") + "</h2>" +
             (wall.subheading ? '<p class="aso-sub">' + esc(wall.subheading) + "</p>" : "") +
             "</div>" +
-            '<div class="aso-tabs">' + tabsHtml + "</div>" +
-            "</div>" +
-            (visible.length === 0
+            (allVideos.length === 0
               ? '<div class="aso-empty">No videos available yet.</div>'
               : '<div class="' + containerClass + '">' + cardsHtml + "</div>") +
             '<div class="aso-foot">' +
@@ -320,17 +300,10 @@
             "</div>" +
             "</div>";
 
-          shadow.querySelectorAll(".aso-tab").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              activeTab = btn.getAttribute("data-tab");
-              render();
-            });
-          });
-
-          shadow.querySelectorAll(".aso-media-btn").forEach(function (card) {
+          shadow.querySelectorAll(".aso-media-btn, .aso-cap-btn").forEach(function (card) {
             card.addEventListener("click", function () {
               var i = Number(card.getAttribute("data-idx"));
-              openLightbox(visible, i, origin);
+              openLightbox(allVideos, i, origin);
             });
           });
         }

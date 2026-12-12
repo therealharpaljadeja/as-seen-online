@@ -69,7 +69,7 @@ export function DashboardClient({
   ]);
   const [newPositiveOnly, setNewPositiveOnly] = useState(true);
   const [newMaxVideos, setNewMaxVideos] = useState(12);
-  const [newLayout, setNewLayout] = useState<WallLayout>("grid");
+  const [newLayout, setNewLayout] = useState<WallLayout>("masonry");
   const [newTheme, setNewTheme] = useState<WallTheme>("light");
   const [newHeading, setNewHeading] = useState("As Seen Online");
   const [newSubheading, setNewSubheading] = useState("");
@@ -560,7 +560,7 @@ export function DashboardClient({
                     Layout
                   </label>
                   <div className="mt-2 flex gap-2">
-                    {(["grid", "carousel", "masonry"] as WallLayout[]).map((l) => (
+                    {(["masonry", "grid", "carousel"] as WallLayout[]).map((l) => (
                       <button
                         key={l}
                         type="button"
@@ -774,7 +774,7 @@ export function DashboardClient({
                     </p>
                     <div className="flex items-center gap-3">
                       <div className="flex items-center rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] p-0.5 text-xs">
-                        {(["grid", "carousel", "masonry"] as WallLayout[]).map(
+                        {(["masonry", "grid", "carousel"] as WallLayout[]).map(
                           (l) => (
                             <button
                               key={l}

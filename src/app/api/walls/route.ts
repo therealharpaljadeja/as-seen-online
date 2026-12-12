@@ -68,7 +68,7 @@ export async function POST(req: Request) {
 
     const layout: WallLayout = VALID_LAYOUTS.includes(body.layout)
       ? body.layout
-      : "grid";
+      : "masonry";
     const theme: WallTheme = VALID_THEMES.includes(body.theme)
       ? body.theme
       : "light";
