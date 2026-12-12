@@ -48,20 +48,13 @@ export function CouponDropdown({
     }, 1800);
   }
 
-  return (
-    <div
-      className={`w-full overflow-hidden rounded-xl border transition-colors ${
-        isDark
-          ? "border-white/10 bg-[#111113] text-white"
-          : "border-black/[0.08] bg-white text-[#111111]"
-      }`}
-    >
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
-          isDark ? "hover:bg-white/[0.03]" : "hover:bg-[#FAFAFA]"
+  if (coupons.length === 0) {
+    return (
+      <div
+        className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 ${
+          isDark
+            ? "border-white/10 bg-[#111113] text-white"
+            : "border-[#e2ded9] bg-white text-[#2d2c2b]"
         }`}
       >
         <div className="flex min-w-0 items-center gap-2.5">
@@ -74,30 +67,60 @@ export function CouponDropdown({
           >
             <Tag size={14} strokeWidth={1.8} />
           </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="truncate text-xs font-semibold tracking-tight sm:text-sm">
-                Creator Coupon Codes
-              </span>
-              <span
-                className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
-                  isDark
-                    ? "bg-white/10 text-neutral-300"
-                    : "bg-neutral-100 text-neutral-600"
-                }`}
-              >
-                {coupons.length} {coupons.length === 1 ? "code" : "codes"}
-              </span>
-            </div>
-            <p
-              className={`truncate text-[11px] ${
-                isDark ? "text-neutral-400" : "text-neutral-500"
+          <span className="truncate text-xs font-semibold tracking-tight sm:text-sm">
+            Creator Coupon Codes
+          </span>
+        </div>
+        <span
+          className={`shrink-0 text-xs ${
+            isDark ? "text-neutral-400" : "text-[#63605d]"
+          }`}
+        >
+          No codes yet
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`w-full overflow-hidden rounded-xl border transition-colors ${
+        isDark
+          ? "border-white/10 bg-[#111113] text-white"
+          : "border-[#e2ded9] bg-white text-[#2d2c2b]"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0061ef]/40 transition-colors cursor-pointer ${
+          isDark ? "hover:bg-white/[0.03]" : "hover:bg-[#f9f4f2]"
+        }`}
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+              isDark
+                ? "bg-[#ffce00]/20 text-[#ffce00]"
+                : "bg-[#ffce00] text-[#2d2c2b]"
+            }`}
+          >
+            <Tag size={14} strokeWidth={1.8} />
+          </span>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-xs font-semibold tracking-tight sm:text-sm">
+              Creator Coupon Codes
+            </span>
+            <span
+              className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                isDark
+                  ? "bg-white/10 text-neutral-300"
+                  : "bg-[#f9f4f2] text-[#63605d]"
               }`}
             >
-              {coupons.length > 0
-                ? `Save on ${productName} with verified creator codes`
-                : `No creator codes cached for ${productName} yet`}
-            </p>
+              {coupons.length}
+            </span>
           </div>
         </div>
 
@@ -106,7 +129,7 @@ export function CouponDropdown({
           strokeWidth={1.8}
           className={`shrink-0 transition-transform duration-200 ${
             open ? "rotate-180" : ""
-          } ${isDark ? "text-neutral-400" : "text-neutral-500"}`}
+          } ${isDark ? "text-neutral-400" : "text-[#63605d]"}`}
         />
       </button>
 
@@ -115,21 +138,12 @@ export function CouponDropdown({
           className={`border-t ${
             isDark
               ? "divide-y divide-white/[0.08] border-white/[0.08]"
-              : "divide-y divide-black/[0.06] border-black/[0.06]"
+              : "divide-y divide-[#e2ded9] border-[#e2ded9]"
           }`}
         >
-          {coupons.length === 0 ? (
-            <div
-              className={`px-4 py-6 text-center text-xs ${
-                isDark ? "text-neutral-400" : "text-neutral-500"
-              }`}
-            >
-              No creator coupon codes available yet.
-            </div>
-          ) : (
-            coupons.map((item) => {
-              const copied = copiedId === item.id;
-              return (
+          {coupons.map((item) => {
+            const copied = copiedId === item.id;
+            return (
                 <div
                   key={item.id}
                   className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
@@ -223,8 +237,7 @@ export function CouponDropdown({
                   </button>
                 </div>
               );
-            })
-          )}
+            })}
         </div>
       )}
     </div>

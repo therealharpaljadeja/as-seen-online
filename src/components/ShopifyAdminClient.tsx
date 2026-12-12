@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import "@shopify/polaris-tokens/css/styles.css";
 import {
   Check,
@@ -13,11 +12,11 @@ import {
   Home,
   LayoutDashboard,
   Play,
-  Search,
   Settings,
   ShoppingBag,
   Tag,
 } from "kubai-icons-react/line";
+import { BrandIcon } from "@/components/BrandIcon";
 import { CouponDropdown } from "@/components/CouponDropdown";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import {
@@ -57,22 +56,13 @@ export function ShopifyAdminClient({
     bundles.length > 0 ? 2 : 1
   );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
 
   const selected = useMemo(
     () => bundles.find((b) => b.wall.id === selectedWallId) ?? bundles[0] ?? null,
     [bundles, selectedWallId]
   );
 
-  const filteredBundles = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return bundles;
-    return bundles.filter(
-      (b) =>
-        b.wall.productName.toLowerCase().includes(q) ||
-        b.wall.slug.toLowerCase().includes(q)
-    );
-  }, [bundles, searchQuery]);
+  const filteredBundles = bundles;
 
   const normalizedShop = shopDomain
     .trim()
@@ -123,55 +113,10 @@ export function ShopifyAdminClient({
         } as React.CSSProperties
       }
     >
-      {/* Shopify Admin Top Bar (matches admin.shopify.com) */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 bg-[#1A1A1A] px-4 text-white">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#95BF47] text-[#1A1A1A]">
-            <ShoppingBag size={15} strokeWidth={2.2} />
-          </span>
-          <span className="text-sm font-semibold tracking-tight">Shopify</span>
-          <span className="hidden rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-medium text-neutral-300 sm:inline">
-            Apps · As Seen Online
-          </span>
-        </div>
-
-        <div className="relative hidden max-w-md flex-1 md:block">
-          <Search
-            size={14}
-            strokeWidth={1.9}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
-          />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search synced product walls or slugs..."
-            className="w-full rounded-lg border border-white/10 bg-[#303030] py-1.5 pl-8 pr-3 text-xs text-white placeholder-neutral-400 outline-none focus:border-white/25"
-          />
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/dashboard"
-            className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-medium text-neutral-200 transition-colors hover:bg-white/15"
-          >
-            Open Full Dashboard
-          </Link>
-          <div className="flex items-center gap-2 rounded-lg bg-[#303030] px-2.5 py-1">
-            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#29E239] text-[10px] font-bold text-[#1A1A1A]">
-              MS
-            </span>
-            <span className="hidden max-w-[140px] truncate text-xs font-medium text-neutral-100 sm:inline">
-              {normalizedShop || "My Store"}
-            </span>
-          </div>
-        </div>
-      </header>
-
       {/* Main Shopify Admin 2-Column Shell */}
       <div className="mx-auto flex max-w-[1440px]">
         {/* Left Polaris Navigation Sidebar (#EBEBEB) */}
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col justify-between border-r border-[#E3E3E3] bg-[#EBEBEB] p-3 lg:flex">
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col justify-between border-r border-[#E3E3E3] bg-[#EBEBEB] p-3 lg:flex">
           <div className="space-y-4">
             <div className="space-y-0.5">
               {(
@@ -245,7 +190,8 @@ export function ShopifyAdminClient({
             {/* Page Header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
+                  <BrandIcon size={30} />
                   <h1 className="text-xl font-semibold tracking-tight text-[#1A1A1A]">
                     As Seen Online
                   </h1>

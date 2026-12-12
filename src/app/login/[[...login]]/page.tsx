@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SignIn } from "@clerk/nextjs";
-import { ArrowRight, Loader, Play } from "kubai-icons-react/line";
+import { ArrowRight, Loader } from "kubai-icons-react/line";
+import { BrandIcon } from "@/components/BrandIcon";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -47,9 +48,7 @@ export default function LoginPage() {
             href="/"
             className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#2d2c2b]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f47d31] text-white">
-              <Play size={12} strokeWidth={2.2} />
-            </span>
+            <BrandIcon size={28} />
             <span>As Seen Online</span>
           </Link>
         </div>

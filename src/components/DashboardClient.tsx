@@ -20,7 +20,6 @@ import {
   Loader,
   Moon,
   Pin,
-  Play,
   Plus,
   Settings,
   ShoppingBag,
@@ -30,6 +29,7 @@ import {
   Trash,
   X,
 } from "kubai-icons-react/line";
+import { BrandIcon } from "@/components/BrandIcon";
 import { CouponDropdown } from "@/components/CouponDropdown";
 import { DashboardAccountFooter } from "@/components/DashboardAccountFooter";
 import { PlatformIcon, platformLabel } from "@/components/PlatformIcon";
@@ -465,9 +465,7 @@ export function DashboardClient({
             href="/"
             className="flex items-center gap-2.5 px-2 py-1.5 text-sm font-semibold tracking-tight text-[#2d2c2b]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f47d31] text-white">
-              <Play size={12} strokeWidth={2.2} />
-            </span>
+            <BrandIcon size={28} />
             <span>As Seen Online</span>
           </Link>
 
