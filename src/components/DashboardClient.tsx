@@ -438,16 +438,16 @@ export function DashboardClient({
     : "";
 
   return (
-    <div className="flex min-h-screen bg-white text-[#0e0f10]">
-      {/* Left Sidebar (Contrast Fog rail) */}
-      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col justify-between border-r border-[#e6e6ec] bg-[#f4f4f8] p-4">
+    <div className="flex min-h-screen bg-[#f9f4f2] text-[#2d2c2b]">
+      {/* Left Sidebar (Headspace Pure White rail on Page Cream canvas) */}
+      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col justify-between border-r border-[#e2ded9] bg-white p-4">
         <div>
           <Link
             href="/"
-            className="flex items-center gap-2.5 px-2 py-1.5 text-sm font-semibold tracking-tight text-[#0e0f10]"
+            className="flex items-center gap-2.5 px-2 py-1.5 text-sm font-semibold tracking-tight text-[#2d2c2b]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#ff5065] text-white">
-              <Play size={13} strokeWidth={2.2} />
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f47d31] text-white">
+              <Play size={12} strokeWidth={2.2} />
             </span>
             <span>As Seen Online</span>
           </Link>
@@ -459,19 +459,19 @@ export function DashboardClient({
               setError(null);
               setNotice(null);
             }}
-            className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#ff5065] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#ff5c35] cursor-pointer"
+            className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0061ef] px-3 py-2 text-xs font-medium text-white shadow-[0_2px_0_rgba(65,61,69,0.18)] transition-colors hover:bg-[#0052cc] cursor-pointer"
           >
             <Plus size={14} strokeWidth={2} />
             New Video Wall
           </button>
 
           <div className="mt-6">
-            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-[#63605d]">
               Your Walls
             </p>
             <div className="mt-2 space-y-1">
               {bundles.length === 0 ? (
-                <p className="px-2.5 py-2 text-xs text-neutral-400">
+                <p className="px-2.5 py-2 text-xs text-[#63605d]">
                   No video walls yet
                 </p>
               ) : (
@@ -491,16 +491,21 @@ export function DashboardClient({
                       }}
                       className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-all cursor-pointer ${
                         active
-                          ? "bg-[#ffe9eb] font-medium text-[#ff5065]"
-                          : "text-[#666666] hover:bg-white hover:text-[#0e0f10]"
+                          ? "bg-[#2d2c2b] font-medium text-white shadow-[0_2px_0_rgba(65,61,69,0.2)]"
+                          : "text-[#44423f] hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
                       }`}
                     >
-                      <span className="truncate">{wall.name}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        {active && (
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffce00]" />
+                        )}
+                        <span className="truncate">{wall.name}</span>
+                      </span>
                       <span
                         className={`ml-2 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
                           active
-                            ? "bg-white text-[#ff5065]"
-                            : "bg-white/80 text-[#7a7b7c]"
+                            ? "bg-white/15 text-white"
+                            : "bg-[#f9f4f2] text-[#63605d]"
                         }`}
                       >
                         {shown}
@@ -511,26 +516,26 @@ export function DashboardClient({
               )}
             </div>
           </div>
-          <div className="mt-6 border-t border-black/[0.06] pt-4">
-            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+          <div className="mt-6 border-t border-[#e2ded9] pt-4">
+            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-[#63605d]">
               Integrations
             </p>
             <Link
               href="/shopify"
-              className="mt-2 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-neutral-600 transition-colors hover:bg-black/[0.04] hover:text-[#0e0f10]"
+              className="mt-2 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-[#44423f] transition-colors hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
             >
               <span className="inline-flex items-center gap-2">
                 <ShoppingBag size={14} strokeWidth={1.8} />
                 Shopify App
               </span>
-              <span className="rounded-md bg-[#ffe9eb] px-1.5 py-0.5 text-[10px] font-medium text-[#ff5065]">
+              <span className="rounded-md bg-[#ffce00] px-1.5 py-0.5 text-[10px] font-semibold text-[#2d2c2b]">
                 OS 2.0
               </span>
             </Link>
           </div>
         </div>
 
-        <div className="border-t border-black/[0.06] pt-3.5">
+        <div className="border-t border-[#e2ded9] pt-3.5">
           <DashboardAccountFooter
             user={user}
             onFallbackSignOut={handleSignOut}
@@ -556,7 +561,7 @@ export function DashboardClient({
                 <button
                   type="button"
                   onClick={() => setCreating(false)}
-                  className="rounded-lg border border-[#e6e6ec] px-3 py-1.5 text-xs text-neutral-600 hover:bg-[#f4f4f8] cursor-pointer"
+                  className="rounded-lg border border-[#e2ded9] px-3 py-1.5 text-xs text-neutral-600 hover:bg-[#f9f4f2] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -578,7 +583,7 @@ export function DashboardClient({
                     value={newProduct}
                     onChange={(e) => setNewProduct(e.target.value)}
                     placeholder="e.g. TRMNL X"
-                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                   />
                 </div>
                 <div>
@@ -590,7 +595,7 @@ export function DashboardClient({
                     value={newHeading}
                     onChange={(e) => setNewHeading(e.target.value)}
                     placeholder="As Seen Online"
-                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                   />
                 </div>
               </div>
@@ -605,7 +610,7 @@ export function DashboardClient({
                   value={newQuery}
                   onChange={(e) => setNewQuery(e.target.value)}
                   placeholder="e.g. trmnl, trmnl x"
-                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                 />
               </div>
 
@@ -618,7 +623,7 @@ export function DashboardClient({
                   value={newContext}
                   onChange={(e) => setNewContext(e.target.value)}
                   placeholder="e.g. e-ink, display, dashboard, desk, smart home"
-                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                 />
               </div>
 
@@ -631,7 +636,7 @@ export function DashboardClient({
                   value={newSubheading}
                   onChange={(e) => setNewSubheading(e.target.value)}
                   placeholder="Real creators sharing their experience"
-                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                 />
               </div>
 
@@ -652,8 +657,8 @@ export function DashboardClient({
                           }
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                             active
-                              ? "border-[#ff5065] bg-[#ff5065] text-white"
-                              : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f4f4f8]"
+                              ? "border-[#0061ef] bg-[#0061ef] text-white"
+                              : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f9f4f2]"
                           }`}
                         >
                           <PlatformIcon platform={p} className="h-3 w-3" />
@@ -671,7 +676,7 @@ export function DashboardClient({
                   <select
                     value={newMaxVideos}
                     onChange={(e) => setNewMaxVideos(Number(e.target.value))}
-                    className="mt-1.5 w-full rounded-lg border border-[#e6e6ec] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff5065]"
+                    className="mt-1.5 w-full rounded-lg border border-[#e2ded9] bg-white px-3 py-2 text-sm outline-none focus:border-[#0061ef]"
                   >
                     {[6, 12, 18, 24].map((n) => (
                       <option key={n} value={n}>
@@ -695,8 +700,8 @@ export function DashboardClient({
                         onClick={() => setNewLayout(l)}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
                           newLayout === l
-                            ? "border-[#ff5065] bg-[#ff5065] text-white"
-                            : "border-[#e6e6ec] text-neutral-600 hover:bg-[#f4f4f8]"
+                            ? "border-[#0061ef] bg-[#0061ef] text-white"
+                            : "border-[#e2ded9] text-neutral-600 hover:bg-[#f9f4f2]"
                         }`}
                       >
                         {l}
@@ -716,8 +721,8 @@ export function DashboardClient({
                         onClick={() => setNewTheme(t)}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
                           newTheme === t
-                            ? "border-[#ff5065] bg-[#ff5065] text-white"
-                            : "border-[#e6e6ec] text-neutral-600 hover:bg-[#f4f4f8]"
+                            ? "border-[#0061ef] bg-[#0061ef] text-white"
+                            : "border-[#e2ded9] text-neutral-600 hover:bg-[#f9f4f2]"
                         }`}
                       >
                         {t}
@@ -746,7 +751,7 @@ export function DashboardClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#ff5065] py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#ff5c35] disabled:opacity-50 cursor-pointer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0061ef] py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
               >
                 {submitting && <Loader size={15} strokeWidth={2} className="animate-spin" />}
                 {submitting
@@ -758,23 +763,23 @@ export function DashboardClient({
         ) : (
           <div className="mx-auto max-w-6xl px-8 py-8">
             {/* Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e6e6ec] pb-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2ded9] pb-5">
               <div>
                 <div className="flex items-center gap-2.5">
                   <h1 className="text-xl font-semibold tracking-tight">
                     {selected.wall.name}
                   </h1>
-                  <span className="rounded-md border border-[#e6e6ec] bg-[#f4f4f8] px-2 py-0.5 font-mono text-[11px] text-neutral-500">
+                  <span className="rounded-md border border-[#e2ded9] bg-[#f9f4f2] px-2 py-0.5 font-mono text-[11px] text-neutral-500">
                     {selected.wall.slug}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-neutral-500">
-                  Query: <span className="text-[#0e0f10]">{selected.wall.query}</span>
+                  Query: <span className="text-[#2d2c2b]">{selected.wall.query}</span>
                   {selected.wall.contextTerms && (
                     <>
                       {" "}
                       · Context:{" "}
-                      <span className="text-[#0e0f10]">
+                      <span className="text-[#2d2c2b]">
                         {selected.wall.contextTerms}
                       </span>
                     </>
@@ -787,7 +792,7 @@ export function DashboardClient({
                   href={`/embed/${selected.wall.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-[#f4f4f8] hover:text-[#0e0f10]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
                 >
                   Open standalone
                   <ExternalLink size={13} strokeWidth={1.8} />
@@ -796,7 +801,7 @@ export function DashboardClient({
                   type="button"
                   disabled={refreshing}
                   onClick={() => handleRefreshOriane(selected.wall.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff5065] px-3 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#ff5c35] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0061ef] px-3 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
                 >
                   <Sync
                     size={13}
@@ -818,7 +823,7 @@ export function DashboardClient({
 
             {/* Compact Status / Cache KPI Row */}
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-black/[0.07] bg-[#f4f4f8]/70 p-4">
+              <div className="rounded-xl border border-black/[0.07] bg-[#f9f4f2]/70 p-4">
                 <div className="flex items-center justify-between text-xs text-neutral-500">
                   <span>Cached Videos</span>
                   <Film size={14} strokeWidth={1.7} className="text-neutral-400" />
@@ -830,12 +835,12 @@ export function DashboardClient({
                   </span>
                 </p>
               </div>
-              <div className="rounded-xl border border-black/[0.07] bg-[#f4f4f8]/70 p-4">
+              <div className="rounded-xl border border-black/[0.07] bg-[#f9f4f2]/70 p-4">
                 <div className="flex items-center justify-between text-xs text-neutral-500">
                   <span>Last Synced with Oriane</span>
                   <Clock size={14} strokeWidth={1.7} className="text-neutral-400" />
                 </div>
-                <p className="mt-1.5 text-sm font-semibold text-[#0e0f10]">
+                <p className="mt-1.5 text-sm font-semibold text-[#2d2c2b]">
                   {selected.wall.cachedAt
                     ? formatRelativeDate(selected.wall.cachedAt)
                     : "Not synced yet"}
@@ -845,7 +850,7 @@ export function DashboardClient({
                   {selected.wall.orianeRequestCount === 1 ? "" : "s"} total
                 </p>
               </div>
-              <div className="rounded-xl border border-black/[0.07] bg-[#f4f4f8]/70 p-4">
+              <div className="rounded-xl border border-black/[0.07] bg-[#f9f4f2]/70 p-4">
                 <div className="flex items-center justify-between text-xs text-neutral-500">
                   <span>Visitor Embed Mode</span>
                   <DatabaseCheck size={14} strokeWidth={1.7} className="text-emerald-600" />
@@ -865,15 +870,15 @@ export function DashboardClient({
                 className={`mt-4 rounded-xl border px-4 py-2.5 text-xs ${
                   error
                     ? "border-red-200 bg-red-50 text-red-700"
-                    : "border-black/[0.07] bg-[#f4f4f8] text-neutral-700"
+                    : "border-black/[0.07] bg-[#f9f4f2] text-neutral-700"
                 }`}
               >
                 {error || notice}
               </div>
             )}
 
-            {/* Tabs */}
-            <div className="mt-6 flex items-center gap-1 border-b border-black/[0.06]">
+            {/* Tabs (Headspace Filter Pill Bar) */}
+            <div className="mt-6 flex flex-wrap items-center gap-2">
               {(
                 [
                   { id: "preview", label: "Preview", icon: LayoutDashboard },
@@ -894,10 +899,10 @@ export function DashboardClient({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
                       active
-                        ? "border-[#ff5065] text-[#0e0f10]"
-                        : "border-transparent text-neutral-500 hover:text-[#0e0f10]"
+                        ? "border-[#2d2c2b] bg-[#2d2c2b] text-white shadow-[0_2px_0_rgba(65,61,69,0.2)]"
+                        : "border-[#e2ded9] bg-white text-[#44423f] hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
                     }`}
                   >
                     <Icon size={14} strokeWidth={1.8} />
@@ -917,7 +922,7 @@ export function DashboardClient({
                       test playback.
                     </p>
                     <div className="flex items-center gap-2.5">
-                      <div className="flex items-center rounded-lg border border-black/[0.08] bg-[#f4f4f8] p-0.5 text-xs">
+                      <div className="flex items-center rounded-lg border border-black/[0.08] bg-[#f9f4f2] p-0.5 text-xs">
                         {(["masonry", "grid", "carousel"] as WallLayout[]).map(
                           (l) => (
                             <button
@@ -930,8 +935,8 @@ export function DashboardClient({
                               }
                               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 capitalize transition-all cursor-pointer ${
                                 selected.wall.layout === l
-                                  ? "bg-white font-medium text-[#0e0f10] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                                  : "text-neutral-500 hover:text-[#0e0f10]"
+                                  ? "bg-white font-medium text-[#2d2c2b] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                                  : "text-neutral-500 hover:text-[#2d2c2b]"
                               }`}
                             >
                               {l === "masonry" ? (
@@ -946,7 +951,7 @@ export function DashboardClient({
                           )
                         )}
                       </div>
-                      <div className="flex items-center rounded-lg border border-black/[0.08] bg-[#f4f4f8] p-0.5 text-xs">
+                      <div className="flex items-center rounded-lg border border-black/[0.08] bg-[#f9f4f2] p-0.5 text-xs">
                         {(["light", "dark"] as WallTheme[]).map((t) => (
                           <button
                             key={t}
@@ -958,8 +963,8 @@ export function DashboardClient({
                             }
                             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 capitalize transition-all cursor-pointer ${
                               selected.wall.theme === t
-                                ? "bg-white font-medium text-[#0e0f10] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                                : "text-neutral-500 hover:text-[#0e0f10]"
+                                ? "bg-white font-medium text-[#2d2c2b] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                                : "text-neutral-500 hover:text-[#2d2c2b]"
                             }`}
                           >
                             {t === "light" ? (
@@ -990,7 +995,7 @@ export function DashboardClient({
               {activeTab === "curate" && (
                 <div className="overflow-hidden rounded-xl border border-black/[0.07]">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#e6e6ec] bg-[#f4f4f8] text-neutral-500">
+                    <thead className="border-b border-[#e2ded9] bg-[#f9f4f2] text-neutral-500">
                       <tr>
                         <th className="px-4 py-3 font-medium">Video</th>
                         <th className="px-4 py-3 font-medium">Platform</th>
@@ -1019,7 +1024,7 @@ export function DashboardClient({
                                 <div className="h-12 w-9 shrink-0 rounded-md bg-neutral-200" />
                               )}
                               <div className="min-w-0 max-w-md">
-                                <p className="font-medium text-[#0e0f10]">
+                                <p className="font-medium text-[#2d2c2b]">
                                   @{v.profileHandle}
                                 </p>
                                 <p className="mt-0.5 line-clamp-2 text-neutral-500">
@@ -1029,7 +1034,7 @@ export function DashboardClient({
                             </div>
                           </td>
                           <td className="px-4 py-3 text-neutral-700">
-                            <span className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.07] bg-[#f4f4f8] px-2 py-0.5 text-[11px] font-medium">
+                            <span className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.07] bg-[#f9f4f2] px-2 py-0.5 text-[11px] font-medium">
                               <PlatformIcon platform={v.platform} className="h-3 w-3" />
                               {platformLabel(v.platform)}
                             </span>
@@ -1052,8 +1057,8 @@ export function DashboardClient({
                                 title={v.pinned ? "Unpin" : "Pin to top"}
                                 className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] cursor-pointer ${
                                   v.pinned
-                                    ? "border-[#ff5065] bg-[#ff5065] text-white"
-                                    : "border-[#e6e6ec] text-neutral-600 hover:bg-[#f4f4f8]"
+                                    ? "border-[#0061ef] bg-[#0061ef] text-white"
+                                    : "border-[#e2ded9] text-neutral-600 hover:bg-[#f9f4f2]"
                                 }`}
                               >
                                 <Pin size={12} strokeWidth={1.8} />
@@ -1066,7 +1071,7 @@ export function DashboardClient({
                                     hidden: !v.hidden,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 rounded-md border border-black/[0.09] px-2 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#f4f4f8] cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-md border border-black/[0.09] px-2 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#f9f4f2] cursor-pointer"
                               >
                                 {v.hidden ? (
                                   <>
@@ -1082,7 +1087,7 @@ export function DashboardClient({
                                 href={v.watchUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-black/[0.09] text-neutral-500 transition-colors hover:text-[#0e0f10]"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-black/[0.09] text-neutral-500 transition-colors hover:text-[#2d2c2b]"
                               >
                                 <ExternalLink size={12} strokeWidth={1.8} />
                               </a>
@@ -1116,9 +1121,9 @@ export function DashboardClient({
                   {/* Manual Add Coupon Form */}
                   <form
                     onSubmit={handleAddCoupon}
-                    className="rounded-xl border border-black/[0.07] bg-[#f4f4f8]/70 p-4"
+                    className="rounded-xl border border-black/[0.07] bg-[#f9f4f2]/70 p-4"
                   >
-                    <p className="text-xs font-semibold text-[#0e0f10]">
+                    <p className="text-xs font-semibold text-[#2d2c2b]">
                       Add a Creator Coupon Code
                     </p>
                     <p className="mt-0.5 text-[11px] text-neutral-500">
@@ -1132,28 +1137,28 @@ export function DashboardClient({
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value)}
                         placeholder="Code (e.g. TRMNL10)"
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 font-mono text-xs uppercase outline-none focus:border-[#ff5065]"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 font-mono text-xs uppercase outline-none focus:border-[#0061ef]"
                       />
                       <input
                         type="text"
                         value={couponDiscount}
                         onChange={(e) => setCouponDiscount(e.target.value)}
                         placeholder="Offer (e.g. 10% off)"
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#ff5065]"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#0061ef]"
                       />
                       <input
                         type="text"
                         value={couponHandle}
                         onChange={(e) => setCouponHandle(e.target.value)}
                         placeholder="@creatorhandle"
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#ff5065]"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#0061ef]"
                       />
                       <select
                         value={couponPlatform}
                         onChange={(e) =>
                           setCouponPlatform(e.target.value as Platform)
                         }
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#ff5065]"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#0061ef]"
                       >
                         <option value="tiktok">TikTok</option>
                         <option value="instagram">Instagram</option>
@@ -1162,7 +1167,7 @@ export function DashboardClient({
                       <button
                         type="submit"
                         disabled={addingCoupon}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#ff5065] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#ff5c35] disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0061ef] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
                       >
                         <Plus size={13} strokeWidth={2} />
                         {addingCoupon ? "Adding..." : "Add Code"}
@@ -1173,7 +1178,7 @@ export function DashboardClient({
                   {/* Coupon Curation Table */}
                   <div className="overflow-hidden rounded-xl border border-black/[0.07]">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-black/[0.06] bg-[#f4f4f8] text-neutral-500">
+                      <thead className="border-b border-black/[0.06] bg-[#f9f4f2] text-neutral-500">
                         <tr>
                           <th className="px-4 py-3 font-medium">Code</th>
                           <th className="px-4 py-3 font-medium">Creator</th>
@@ -1203,7 +1208,7 @@ export function DashboardClient({
                               className={c.hidden ? "bg-neutral-50/70 opacity-60" : ""}
                             >
                               <td className="px-4 py-3">
-                                <span className="rounded-md border border-black/[0.08] bg-[#f4f4f8] px-2 py-0.5 font-mono text-xs font-semibold text-[#0e0f10]">
+                                <span className="rounded-md border border-black/[0.08] bg-[#f9f4f2] px-2 py-0.5 font-mono text-xs font-semibold text-[#2d2c2b]">
                                   {c.code}
                                 </span>
                                 {c.discountText && (
@@ -1212,11 +1217,11 @@ export function DashboardClient({
                                   </span>
                                 )}
                               </td>
-                              <td className="px-4 py-3 font-medium text-[#0e0f10]">
+                              <td className="px-4 py-3 font-medium text-[#2d2c2b]">
                                 @{c.profileHandle}
                               </td>
                               <td className="px-4 py-3 text-neutral-700">
-                                <span className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.07] bg-[#f4f4f8] px-2 py-0.5 text-[11px] font-medium">
+                                <span className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.07] bg-[#f9f4f2] px-2 py-0.5 text-[11px] font-medium">
                                   <PlatformIcon
                                     platform={c.platform}
                                     className="h-3 w-3"
@@ -1238,7 +1243,7 @@ export function DashboardClient({
                                         !c.hidden
                                       )
                                     }
-                                    className="inline-flex items-center gap-1 rounded-md border border-black/[0.09] px-2 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#f4f4f8] cursor-pointer"
+                                    className="inline-flex items-center gap-1 rounded-md border border-black/[0.09] px-2 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#f9f4f2] cursor-pointer"
                                   >
                                     {c.hidden ? (
                                       <>
@@ -1301,13 +1306,13 @@ export function DashboardClient({
                     copied={copiedKey === "iframe"}
                     onCopy={() => copySnippet("iframe", iframeSnippet)}
                   />
-                  <div className="rounded-xl border border-[#e6e6ec] bg-[#f4f4f8] p-4 text-xs text-neutral-600">
+                  <div className="rounded-xl border border-[#e2ded9] bg-[#f9f4f2] p-4 text-xs text-neutral-600">
                     Public cached JSON endpoint:{" "}
                     <a
                       href={`/api/public/walls/${selected.wall.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-[#0e0f10] underline"
+                      className="font-mono text-[#2d2c2b] underline"
                     >
                       {origin}/api/public/walls/{selected.wall.slug}
                     </a>
@@ -1326,7 +1331,7 @@ export function DashboardClient({
                         type="text"
                         value={editHeading}
                         onChange={(e) => setEditHeading(e.target.value)}
-                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                       />
                     </div>
                     <div>
@@ -1337,7 +1342,7 @@ export function DashboardClient({
                         type="text"
                         value={editSubheading}
                         onChange={(e) => setEditSubheading(e.target.value)}
-                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                       />
                     </div>
                   </div>
@@ -1350,7 +1355,7 @@ export function DashboardClient({
                       type="text"
                       value={editQuery}
                       onChange={(e) => setEditQuery(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                     />
                   </div>
 
@@ -1362,7 +1367,7 @@ export function DashboardClient({
                       type="text"
                       value={editContext}
                       onChange={(e) => setEditContext(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#0e0f10] outline-none transition-all placeholder:text-neutral-400 focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15"
+                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                     />
                   </div>
 
@@ -1385,8 +1390,8 @@ export function DashboardClient({
                               }
                               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                                 active
-                                  ? "border-[#ff5065] bg-[#ff5065] text-white"
-                                  : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f4f4f8]"
+                                  ? "border-[#0061ef] bg-[#0061ef] text-white"
+                                  : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f9f4f2]"
                               }`}
                             >
                               <PlatformIcon platform={p} className="h-3 w-3" />
@@ -1403,7 +1408,7 @@ export function DashboardClient({
                       <select
                         value={editMaxVideos}
                         onChange={(e) => setEditMaxVideos(Number(e.target.value))}
-                        className="mt-1.5 w-full rounded-lg border border-[#e6e6ec] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff5065]"
+                        className="mt-1.5 w-full rounded-lg border border-[#e2ded9] bg-white px-3 py-2 text-sm outline-none focus:border-[#0061ef]"
                       >
                         {[6, 12, 18, 24].map((n) => (
                           <option key={n} value={n}>
@@ -1429,7 +1434,7 @@ export function DashboardClient({
                       type="button"
                       disabled={savingSettings}
                       onClick={() => handleSaveSettings(false)}
-                      className="rounded-lg border border-black/[0.1] bg-white px-4 py-2 text-xs font-medium text-[#0e0f10] transition-colors hover:bg-[#f4f4f8] cursor-pointer"
+                      className="rounded-lg border border-black/[0.1] bg-white px-4 py-2 text-xs font-medium text-[#2d2c2b] transition-colors hover:bg-[#f9f4f2] cursor-pointer"
                     >
                       Save settings
                     </button>
@@ -1437,7 +1442,7 @@ export function DashboardClient({
                       type="button"
                       disabled={savingSettings || refreshing}
                       onClick={() => handleSaveSettings(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff5065] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#ff5c35] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0061ef] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#0052cc] cursor-pointer"
                     >
                       {(savingSettings || refreshing) && (
                         <Loader size={13} strokeWidth={2} className="animate-spin" />
@@ -1472,7 +1477,7 @@ function SnippetCard({
     <div className="overflow-hidden rounded-xl border border-black/[0.07] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
       <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-3.5">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#0e0f10]">
+          <h3 className="text-sm font-semibold tracking-tight text-[#2d2c2b]">
             {title}
           </h3>
           <p className="mt-0.5 text-xs text-neutral-500">{description}</p>
@@ -1480,7 +1485,7 @@ function SnippetCard({
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs font-medium text-[#0e0f10] transition-colors hover:bg-[#f4f4f8] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs font-medium text-[#2d2c2b] transition-colors hover:bg-[#f9f4f2] cursor-pointer"
         >
           {copied ? (
             <>

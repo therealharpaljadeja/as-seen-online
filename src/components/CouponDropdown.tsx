@@ -68,8 +68,8 @@ export function CouponDropdown({
           <span
             className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
               isDark
-                ? "bg-[#ff5065]/20 text-[#ff5065]"
-                : "bg-[#ffe9eb] text-[#ff5065]"
+                ? "bg-[#ffce00]/20 text-[#ffce00]"
+                : "bg-[#ffce00] text-[#2d2c2b]"
             }`}
           >
             <Tag size={14} strokeWidth={1.8} />
