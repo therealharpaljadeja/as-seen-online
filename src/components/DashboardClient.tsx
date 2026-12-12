@@ -1,0 +1,1162 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Check,
+  Code2,
+  Copy,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Film,
+  LayoutGrid,
+  Loader2,
+  LogOut,
+  Pin,
+  Plus,
+  RefreshCw,
+  Settings,
+  Trash2,
+} from "lucide-react";
+import { VideoWall } from "@/components/VideoWall";
+import { formatCompactNumber, formatRelativeDate } from "@/lib/format";
+import type {
+  Platform,
+  User,
+  Wall,
+  WallLayout,
+  WallTheme,
+  WallVideo,
+} from "@/lib/types";
+
+interface WallBundle {
+  wall: Wall;
+  videos: WallVideo[];
+}
+
+type TabKey = "preview" | "curate" | "embed" | "settings";
+
+const ALL_PLATFORMS: Platform[] = ["tiktok", "instagram", "youtube"];
+
+export function DashboardClient({
+  user,
+  initialWalls,
+  appOrigin,
+}: {
+  user: User;
+  initialWalls: WallBundle[];
+  appOrigin: string;
+}) {
+  const router = useRouter();
+  const [bundles, setBundles] = useState<WallBundle[]>(initialWalls);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    initialWalls[0]?.wall.id ?? null
+  );
+  const [creating, setCreating] = useState(initialWalls.length === 0);
+  const [activeTab, setActiveTab] = useState<TabKey>("preview");
+  const origin = appOrigin;
+
+  // Create form state
+  const [newProduct, setNewProduct] = useState("");
+  const [newQuery, setNewQuery] = useState("");
+  const [newContext, setNewContext] = useState("");
+  const [newPlatforms, setNewPlatforms] = useState<Platform[]>([
+    "tiktok",
+    "instagram",
+    "youtube",
+  ]);
+  const [newPositiveOnly, setNewPositiveOnly] = useState(true);
+  const [newMaxVideos, setNewMaxVideos] = useState(12);
+  const [newLayout, setNewLayout] = useState<WallLayout>("grid");
+  const [newTheme, setNewTheme] = useState<WallTheme>("light");
+  const [newHeading, setNewHeading] = useState("As Seen Online");
+  const [newSubheading, setNewSubheading] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Settings form state (synced with selected wall)
+  const selected = useMemo(
+    () => bundles.find((b) => b.wall.id === selectedId) ?? null,
+    [bundles, selectedId]
+  );
+
+  const firstWall = initialWalls[0]?.wall;
+  const [editQuery, setEditQuery] = useState(firstWall?.query ?? "");
+  const [editContext, setEditContext] = useState(firstWall?.contextTerms ?? "");
+  const [editHeading, setEditHeading] = useState(firstWall?.heading ?? "");
+  const [editSubheading, setEditSubheading] = useState(firstWall?.subheading ?? "");
+  const [editPlatforms, setEditPlatforms] = useState<Platform[]>(
+    firstWall?.platforms ?? ALL_PLATFORMS
+  );
+  const [editPositiveOnly, setEditPositiveOnly] = useState(
+    firstWall?.positiveOnly ?? true
+  );
+  const [editMaxVideos, setEditMaxVideos] = useState(firstWall?.maxVideos ?? 12);
+
+  function syncSettingsFromWall(wall: Wall) {
+    setEditQuery(wall.query);
+    setEditContext(wall.contextTerms);
+    setEditHeading(wall.heading);
+    setEditSubheading(wall.subheading);
+    setEditPlatforms(wall.platforms);
+    setEditPositiveOnly(wall.positiveOnly);
+    setEditMaxVideos(wall.maxVideos);
+  }
+
+  function togglePlatformIn(list: Platform[], p: Platform): Platform[] {
+    if (list.includes(p)) {
+      return list.length > 1 ? list.filter((x) => x !== p) : list;
+    }
+    return [...list, p];
+  }
+
+  async function handleSignOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  }
+
+  async function handleCreateWall(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/walls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newProduct.trim(),
+          productName: newProduct.trim(),
+          query: newQuery.trim() || newProduct.trim(),
+          contextTerms: newContext.trim(),
+          platforms: newPlatforms,
+          positiveOnly: newPositiveOnly,
+          maxVideos: newMaxVideos,
+          layout: newLayout,
+          theme: newTheme,
+          heading: newHeading.trim() || "As Seen Online",
+          subheading:
+            newSubheading.trim() ||
+            `Real people sharing their ${newProduct.trim()} experience`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to create wall.");
+        setSubmitting(false);
+        return;
+      }
+
+      const created: WallBundle = {
+        wall: data.wall,
+        videos: data.videos || [],
+      };
+      setBundles((prev) => [created, ...prev]);
+      setSelectedId(created.wall.id);
+      syncSettingsFromWall(created.wall);
+      setCreating(false);
+      setActiveTab("preview");
+      setNewProduct("");
+      setNewQuery("");
+      setNewContext("");
+      setNewSubheading("");
+      if (data.searchWarning) {
+        setNotice(data.searchWarning);
+      } else {
+        setNotice(
+          `Cached ${created.videos.length} videos from Oriane. Visitors now load from cache.`
+        );
+      }
+    } catch {
+      setError("Network error while creating wall.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleRefreshOriane(wallId: string) {
+    setError(null);
+    setNotice(null);
+    setRefreshing(true);
+    try {
+      const res = await fetch(`/api/walls/${wallId}/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to refresh from Oriane.");
+        return;
+      }
+      setBundles((prev) =>
+        prev.map((b) =>
+          b.wall.id === wallId
+            ? { wall: data.wall, videos: data.videos || [] }
+            : b
+        )
+      );
+      setNotice(
+        `Refreshed cache with ${(data.videos || []).length} videos from Oriane.`
+      );
+    } catch {
+      setError("Network error while refreshing.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  async function handleQuickAppearance(
+    wallId: string,
+    patch: { layout?: WallLayout; theme?: WallTheme }
+  ) {
+    setBundles((prev) =>
+      prev.map((b) =>
+        b.wall.id === wallId ? { ...b, wall: { ...b.wall, ...patch } } : b
+      )
+    );
+    await fetch(`/api/walls/${wallId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+  }
+
+  async function handleSaveSettings(refreshAfter: boolean) {
+    if (!selected) return;
+    setError(null);
+    setNotice(null);
+    setSavingSettings(true);
+    try {
+      const res = await fetch(`/api/walls/${selected.wall.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: editQuery,
+          contextTerms: editContext,
+          heading: editHeading,
+          subheading: editSubheading,
+          platforms: editPlatforms,
+          positiveOnly: editPositiveOnly,
+          maxVideos: editMaxVideos,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to save settings.");
+        return;
+      }
+      setBundles((prev) =>
+        prev.map((b) =>
+          b.wall.id === selected.wall.id ? { ...b, wall: data.wall } : b
+        )
+      );
+      if (refreshAfter) {
+        await handleRefreshOriane(selected.wall.id);
+      } else {
+        setNotice("Settings saved.");
+      }
+    } finally {
+      setSavingSettings(false);
+    }
+  }
+
+  async function handleToggleVideo(
+    wallId: string,
+    videoId: string,
+    patch: { hidden?: boolean; pinned?: boolean }
+  ) {
+    setBundles((prev) =>
+      prev.map((b) => {
+        if (b.wall.id !== wallId) return b;
+        const updated = b.videos
+          .map((v) => (v.id === videoId ? { ...v, ...patch } : v))
+          .sort((a, b2) => {
+            if (a.pinned !== b2.pinned) return a.pinned ? -1 : 1;
+            return a.position - b2.position;
+          });
+        return { ...b, videos: updated };
+      })
+    );
+    await fetch(`/api/walls/${wallId}/videos/${videoId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+  }
+
+  async function handleDeleteWall(wallId: string) {
+    await fetch(`/api/walls/${wallId}`, { method: "DELETE" });
+    const next = bundles.filter((b) => b.wall.id !== wallId);
+    setBundles(next);
+    if (selectedId === wallId) {
+      setSelectedId(next[0]?.wall.id ?? null);
+      if (next.length === 0) setCreating(true);
+    }
+  }
+
+  function copySnippet(key: string, text: string) {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  }
+
+  const visibleVideos = useMemo(
+    () => (selected ? selected.videos.filter((v) => !v.hidden) : []),
+    [selected]
+  );
+
+  const scriptSnippet = selected
+    ? `<div data-as-seen-online="${selected.wall.slug}"></div>\n<script src="${origin}/embed.js" async></script>`
+    : "";
+
+  const iframeSnippet = selected
+    ? `<iframe\n  src="${origin}/embed/${selected.wall.slug}"\n  title="${selected.wall.heading}"\n  style="width:100%;min-height:680px;border:0;border-radius:16px;"\n  loading="lazy"\n></iframe>`
+    : "";
+
+  const reactSnippet = selected
+    ? `import { useEffect } from "react";\n\nexport function ReviewVideoWall() {\n  useEffect(() => {\n    const s = document.createElement("script");\n    s.src = "${origin}/embed.js";\n    s.async = true;\n    document.body.appendChild(s);\n    return () => { s.remove(); };\n  }, []);\n\n  return <div data-as-seen-online="${selected.wall.slug}" />;\n}`
+    : "";
+
+  return (
+    <div className="flex min-h-screen bg-white text-[#111111]">
+      {/* Left Sidebar (Fingerprint-inspired minimal rail) */}
+      <aside className="flex w-60 shrink-0 flex-col justify-between border-r border-[#EAEAEA] bg-[#FAFAFA] p-4">
+        <div>
+          <Link
+            href="/"
+            className="flex items-center gap-2 px-2 py-1.5 text-sm font-semibold tracking-tight"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] text-[11px] font-bold text-white">
+              AS
+            </span>
+            As Seen Online
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              setCreating(true);
+              setError(null);
+              setNotice(null);
+            }}
+            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#111111] px-3 py-2 text-xs font-medium text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            New Video Wall
+          </button>
+
+          <div className="mt-6">
+            <p className="px-2 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+              Your Walls
+            </p>
+            <div className="mt-2 space-y-1">
+              {bundles.length === 0 ? (
+                <p className="px-2 py-2 text-xs text-neutral-400">
+                  No video walls yet
+                </p>
+              ) : (
+                bundles.map(({ wall, videos }) => {
+                  const active = !creating && selectedId === wall.id;
+                  const shown = videos.filter((v) => !v.hidden).length;
+                  return (
+                    <button
+                      key={wall.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedId(wall.id);
+                        syncSettingsFromWall(wall);
+                        setCreating(false);
+                        setError(null);
+                        setNotice(null);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                        active
+                          ? "bg-white font-medium text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-[#EAEAEA]"
+                          : "text-neutral-600 hover:bg-neutral-200/50"
+                      }`}
+                    >
+                      <span className="truncate">{wall.name}</span>
+                      <span className="ml-2 shrink-0 rounded-full bg-neutral-100 px-1.5 py-0.5 text-[10px] text-neutral-500">
+                        {shown}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-[#EAEAEA] pt-3">
+          <div className="px-2">
+            <p className="truncate text-xs font-medium">{user.name}</p>
+            <p className="truncate text-[11px] text-neutral-500">{user.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="mt-2 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-neutral-500 hover:bg-neutral-200/60 hover:text-[#111111] transition-colors cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto">
+        {creating || !selected ? (
+          <div className="mx-auto max-w-2xl px-8 py-12">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                  Create a Video Wall
+                </h1>
+                <p className="mt-1 text-sm text-neutral-500">
+                  Search TikTok, Instagram, and YouTube via Oriane and cache the
+                  results for fast embedding.
+                </p>
+              </div>
+              {bundles.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCreating(false)}
+                  className="rounded-lg border border-[#EAEAEA] px-3 py-1.5 text-xs text-neutral-600 hover:bg-[#FAFAFA] cursor-pointer"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+
+            <form
+              onSubmit={handleCreateWall}
+              className="mt-8 space-y-5 rounded-2xl border border-[#EAEAEA] bg-white p-6"
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700">
+                    Product Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newProduct}
+                    onChange={(e) => setNewProduct(e.target.value)}
+                    placeholder="e.g. TRMNL X"
+                    className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700">
+                    Wall Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={newHeading}
+                    onChange={(e) => setNewHeading(e.target.value)}
+                    placeholder="As Seen Online"
+                    className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-neutral-700">
+                  Oriane Search Query (brand / product terms, comma-separated)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newQuery}
+                  onChange={(e) => setNewQuery(e.target.value)}
+                  placeholder="e.g. trmnl, trmnl x"
+                  className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-neutral-700">
+                  Context Keywords (optional — narrows results to relevant reviews)
+                </label>
+                <input
+                  type="text"
+                  value={newContext}
+                  onChange={(e) => setNewContext(e.target.value)}
+                  placeholder="e.g. e-ink, display, dashboard, desk, smart home"
+                  className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-neutral-700">
+                  Subheading (optional)
+                </label>
+                <input
+                  type="text"
+                  value={newSubheading}
+                  onChange={(e) => setNewSubheading(e.target.value)}
+                  placeholder="Real creators sharing their experience"
+                  className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700">
+                    Platforms
+                  </label>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {ALL_PLATFORMS.map((p) => {
+                      const active = newPlatforms.includes(p);
+                      return (
+                        <button
+                          key={p}
+                          type="button"
+                          onClick={() =>
+                            setNewPlatforms((prev) => togglePlatformIn(prev, p))
+                          }
+                          className={`rounded-full border px-3 py-1 text-xs font-medium capitalize transition-colors cursor-pointer ${
+                            active
+                              ? "border-[#111111] bg-[#111111] text-white"
+                              : "border-[#EAEAEA] bg-white text-neutral-600 hover:bg-[#FAFAFA]"
+                          }`}
+                        >
+                          {p === "youtube" ? "YouTube" : p === "tiktok" ? "TikTok" : "Instagram"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700">
+                    Max Cached Videos
+                  </label>
+                  <select
+                    value={newMaxVideos}
+                    onChange={(e) => setNewMaxVideos(Number(e.target.value))}
+                    className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] bg-white px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                  >
+                    {[6, 12, 18, 24].map((n) => (
+                      <option key={n} value={n}>
+                        Up to {n} videos
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700">
+                    Layout
+                  </label>
+                  <div className="mt-2 flex gap-2">
+                    {(["grid", "carousel", "masonry"] as WallLayout[]).map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        onClick={() => setNewLayout(l)}
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
+                          newLayout === l
+                            ? "border-[#111111] bg-[#111111] text-white"
+                            : "border-[#EAEAEA] text-neutral-600 hover:bg-[#FAFAFA]"
+                        }`}
+                      >
+                        {l}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700">
+                    Theme
+                  </label>
+                  <div className="mt-2 flex gap-2">
+                    {(["light", "dark"] as WallTheme[]).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setNewTheme(t)}
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
+                          newTheme === t
+                            ? "border-[#111111] bg-[#111111] text-white"
+                            : "border-[#EAEAEA] text-neutral-600 hover:bg-[#FAFAFA]"
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2.5 text-xs text-neutral-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={newPositiveOnly}
+                  onChange={(e) => setNewPositiveOnly(e.target.checked)}
+                  className="h-4 w-4 rounded border-neutral-300 accent-[#111111]"
+                />
+                Prefer positive sentiment reviews (auto-broadens if few transcripts are scored)
+              </label>
+
+              {error && (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#111111] py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {submitting
+                  ? "Searching Oriane & caching videos..."
+                  : "Search Oriane & Create Wall"}
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div className="mx-auto max-w-6xl px-8 py-8">
+            {/* Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EAEAEA] pb-5">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h1 className="text-xl font-semibold tracking-tight">
+                    {selected.wall.name}
+                  </h1>
+                  <span className="rounded-md border border-[#EAEAEA] bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px] text-neutral-500">
+                    {selected.wall.slug}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Query: <span className="text-[#111111]">{selected.wall.query}</span>
+                  {selected.wall.contextTerms && (
+                    <>
+                      {" "}
+                      · Context:{" "}
+                      <span className="text-[#111111]">
+                        {selected.wall.contextTerms}
+                      </span>
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={`/embed/${selected.wall.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#EAEAEA] bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-[#FAFAFA] transition-colors"
+                >
+                  Open standalone
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <button
+                  type="button"
+                  disabled={refreshing}
+                  onClick={() => handleRefreshOriane(selected.wall.id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
+                  />
+                  {refreshing ? "Refreshing..." : "Refresh from Oriane"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteWall(selected.wall.id)}
+                  aria-label="Delete wall"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EAEAEA] text-neutral-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Compact Status / Cache KPI Row */}
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-[#EAEAEA] bg-white p-4">
+                <p className="text-xs text-neutral-500">Cached Videos</p>
+                <p className="mt-1 text-2xl font-semibold tracking-tight">
+                  {visibleVideos.length}
+                  <span className="ml-1.5 text-xs font-normal text-neutral-400">
+                    / {selected.videos.length} fetched
+                  </span>
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#EAEAEA] bg-white p-4">
+                <p className="text-xs text-neutral-500">Last Synced with Oriane</p>
+                <p className="mt-1 text-sm font-medium">
+                  {selected.wall.cachedAt
+                    ? formatRelativeDate(selected.wall.cachedAt)
+                    : "Not synced yet"}
+                </p>
+                <p className="mt-0.5 text-[11px] text-neutral-400">
+                  {selected.wall.orianeRequestCount} Oriane sync
+                  {selected.wall.orianeRequestCount === 1 ? "" : "s"} total
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#EAEAEA] bg-white p-4">
+                <p className="text-xs text-neutral-500">Visitor Embed Mode</p>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Served from Cache
+                </p>
+                <p className="mt-0.5 text-[11px] text-neutral-400">
+                  0 Oriane API calls on visitor page load
+                </p>
+              </div>
+            </div>
+
+            {(notice || error) && (
+              <div
+                className={`mt-4 rounded-xl border px-4 py-2.5 text-xs ${
+                  error
+                    ? "border-red-200 bg-red-50 text-red-700"
+                    : "border-[#EAEAEA] bg-[#FAFAFA] text-neutral-700"
+                }`}
+              >
+                {error || notice}
+              </div>
+            )}
+
+            {/* Tabs */}
+            <div className="mt-6 flex items-center gap-1 border-b border-[#EAEAEA]">
+              {(
+                [
+                  { id: "preview", label: "Preview", icon: LayoutGrid },
+                  { id: "curate", label: "Curate Videos", icon: Film },
+                  { id: "embed", label: "Embed Code", icon: Code2 },
+                  { id: "settings", label: "Query & Settings", icon: Settings },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                      active
+                        ? "border-[#111111] text-[#111111]"
+                        : "border-transparent text-neutral-500 hover:text-[#111111]"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tab Content */}
+            <div className="mt-6">
+              {activeTab === "preview" && (
+                <div>
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-neutral-500">
+                      Live preview of your embeddable component. Click any video to
+                      test playback.
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] p-0.5 text-xs">
+                        {(["grid", "carousel", "masonry"] as WallLayout[]).map(
+                          (l) => (
+                            <button
+                              key={l}
+                              type="button"
+                              onClick={() =>
+                                handleQuickAppearance(selected.wall.id, {
+                                  layout: l,
+                                })
+                              }
+                              className={`rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
+                                selected.wall.layout === l
+                                  ? "bg-white font-medium text-[#111111] shadow-xs"
+                                  : "text-neutral-500 hover:text-[#111111]"
+                              }`}
+                            >
+                              {l}
+                            </button>
+                          )
+                        )}
+                      </div>
+                      <div className="flex items-center rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] p-0.5 text-xs">
+                        {(["light", "dark"] as WallTheme[]).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() =>
+                              handleQuickAppearance(selected.wall.id, {
+                                theme: t,
+                              })
+                            }
+                            className={`rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
+                              selected.wall.theme === t
+                                ? "bg-white font-medium text-[#111111] shadow-xs"
+                                : "text-neutral-500 hover:text-[#111111]"
+                            }`}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="overflow-hidden rounded-2xl border border-[#EAEAEA]">
+                    <VideoWall
+                      heading={selected.wall.heading}
+                      subheading={selected.wall.subheading}
+                      layout={selected.wall.layout}
+                      theme={selected.wall.theme}
+                      videos={visibleVideos}
+                      compact
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "curate" && (
+                <div className="overflow-hidden rounded-2xl border border-[#EAEAEA]">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-[#EAEAEA] bg-[#FAFAFA] text-neutral-500">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">Video</th>
+                        <th className="px-4 py-3 font-medium">Platform</th>
+                        <th className="px-4 py-3 font-medium">Engagement</th>
+                        <th className="px-4 py-3 font-medium text-right">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EAEAEA]">
+                      {selected.videos.map((v) => (
+                        <tr
+                          key={v.id}
+                          className={v.hidden ? "bg-neutral-50/70 opacity-60" : ""}
+                        >
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              {v.thumbnailUrl ? (
+                                <img
+                                  src={v.thumbnailUrl}
+                                  alt={v.profileHandle}
+                                  referrerPolicy="no-referrer"
+                                  className="h-12 w-9 shrink-0 rounded-md object-cover bg-neutral-200"
+                                />
+                              ) : (
+                                <div className="h-12 w-9 shrink-0 rounded-md bg-neutral-200" />
+                              )}
+                              <div className="min-w-0 max-w-md">
+                                <p className="font-medium text-[#111111]">
+                                  @{v.profileHandle}
+                                </p>
+                                <p className="mt-0.5 line-clamp-2 text-neutral-500">
+                                  {v.title || v.caption || "No caption"}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 capitalize text-neutral-600">
+                            {v.platform}
+                          </td>
+                          <td className="px-4 py-3 text-neutral-600">
+                            <div>{formatCompactNumber(v.viewsCount)} views</div>
+                            <div className="text-[11px] text-neutral-400">
+                              {formatCompactNumber(v.likesCount)} likes
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleToggleVideo(selected.wall.id, v.id, {
+                                    pinned: !v.pinned,
+                                  })
+                                }
+                                title={v.pinned ? "Unpin" : "Pin to top"}
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] cursor-pointer ${
+                                  v.pinned
+                                    ? "border-[#111111] bg-[#111111] text-white"
+                                    : "border-[#EAEAEA] text-neutral-600 hover:bg-[#FAFAFA]"
+                                }`}
+                              >
+                                <Pin className="h-3 w-3" />
+                                {v.pinned ? "Pinned" : "Pin"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleToggleVideo(selected.wall.id, v.id, {
+                                    hidden: !v.hidden,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 rounded-md border border-[#EAEAEA] px-2 py-1 text-[11px] text-neutral-600 hover:bg-[#FAFAFA] cursor-pointer"
+                              >
+                                {v.hidden ? (
+                                  <>
+                                    <Eye className="h-3 w-3" /> Show
+                                  </>
+                                ) : (
+                                  <>
+                                    <EyeOff className="h-3 w-3" /> Hide
+                                  </>
+                                )}
+                              </button>
+                              <a
+                                href={v.watchUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#EAEAEA] text-neutral-500 hover:text-[#111111]"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {activeTab === "embed" && (
+                <div className="space-y-5">
+                  <SnippetCard
+                    title="HTML / Shopify / Webflow (Recommended)"
+                    description="Drop these two lines into your product page. Renders inside an isolated Shadow DOM and loads from cache."
+                    code={scriptSnippet}
+                    copied={copiedKey === "script"}
+                    onCopy={() => copySnippet("script", scriptSnippet)}
+                  />
+                  <SnippetCard
+                    title="React / Next.js Component"
+                    description="Use directly inside any React product page."
+                    code={reactSnippet}
+                    copied={copiedKey === "react"}
+                    onCopy={() => copySnippet("react", reactSnippet)}
+                  />
+                  <SnippetCard
+                    title="Iframe Embed"
+                    description="Zero-JS fallback for strict CSP environments."
+                    code={iframeSnippet}
+                    copied={copiedKey === "iframe"}
+                    onCopy={() => copySnippet("iframe", iframeSnippet)}
+                  />
+                  <div className="rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] p-4 text-xs text-neutral-600">
+                    Public cached JSON endpoint:{" "}
+                    <a
+                      href={`/api/public/walls/${selected.wall.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-[#111111] underline"
+                    >
+                      {origin}/api/public/walls/{selected.wall.slug}
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "settings" && (
+                <div className="max-w-2xl space-y-5 rounded-2xl border border-[#EAEAEA] p-6">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-medium text-neutral-700">
+                        Wall Heading
+                      </label>
+                      <input
+                        type="text"
+                        value={editHeading}
+                        onChange={(e) => setEditHeading(e.target.value)}
+                        className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-neutral-700">
+                        Subheading
+                      </label>
+                      <input
+                        type="text"
+                        value={editSubheading}
+                        onChange={(e) => setEditSubheading(e.target.value)}
+                        className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700">
+                      Oriane Search Query
+                    </label>
+                    <input
+                      type="text"
+                      value={editQuery}
+                      onChange={(e) => setEditQuery(e.target.value)}
+                      className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700">
+                      Context Keywords
+                    </label>
+                    <input
+                      type="text"
+                      value={editContext}
+                      onChange={(e) => setEditContext(e.target.value)}
+                      className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-medium text-neutral-700">
+                        Platforms
+                      </label>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {ALL_PLATFORMS.map((p) => {
+                          const active = editPlatforms.includes(p);
+                          return (
+                            <button
+                              key={p}
+                              type="button"
+                              onClick={() =>
+                                setEditPlatforms((prev) =>
+                                  togglePlatformIn(prev, p)
+                                )
+                              }
+                              className={`rounded-full border px-3 py-1 text-xs font-medium cursor-pointer ${
+                                active
+                                  ? "border-[#111111] bg-[#111111] text-white"
+                                  : "border-[#EAEAEA] text-neutral-600"
+                              }`}
+                            >
+                              {p === "youtube"
+                                ? "YouTube"
+                                : p === "tiktok"
+                                  ? "TikTok"
+                                  : "Instagram"}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-neutral-700">
+                        Max Cached Videos
+                      </label>
+                      <select
+                        value={editMaxVideos}
+                        onChange={(e) => setEditMaxVideos(Number(e.target.value))}
+                        className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] bg-white px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                      >
+                        {[6, 12, 18, 24].map((n) => (
+                          <option key={n} value={n}>
+                            Up to {n} videos
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-2.5 text-xs text-neutral-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editPositiveOnly}
+                      onChange={(e) => setEditPositiveOnly(e.target.checked)}
+                      className="h-4 w-4 rounded border-neutral-300 accent-[#111111]"
+                    />
+                    Prefer positive sentiment reviews
+                  </label>
+
+                  <div className="flex items-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      disabled={savingSettings}
+                      onClick={() => handleSaveSettings(false)}
+                      className="rounded-lg border border-[#EAEAEA] bg-white px-4 py-2 text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
+                    >
+                      Save settings
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingSettings || refreshing}
+                      onClick={() => handleSaveSettings(true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 cursor-pointer"
+                    >
+                      {(savingSettings || refreshing) && (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      )}
+                      Save &amp; Refresh from Oriane
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function SnippetCard({
+  title,
+  description,
+  code,
+  copied,
+  onCopy,
+}: {
+  title: string;
+  description: string;
+  code: string;
+  copied: boolean;
+  onCopy: () => void;
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-[#EAEAEA] bg-white">
+      <div className="flex items-center justify-between border-b border-[#EAEAEA] px-5 py-3.5">
+        <div>
+          <h3 className="text-sm font-medium">{title}</h3>
+          <p className="mt-0.5 text-xs text-neutral-500">{description}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onCopy}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#EAEAEA] bg-white px-3 py-1.5 text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] transition-colors cursor-pointer"
+        >
+          {copied ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              Copied
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5" />
+              Copy
+            </>
+          )}
+        </button>
+      </div>
+      <pre className="overflow-x-auto bg-[#FAFAFA] p-4 font-mono text-xs leading-relaxed text-[#111111]">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
