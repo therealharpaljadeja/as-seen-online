@@ -572,7 +572,7 @@ export function DashboardClient({
                     value={newProduct}
                     onChange={(e) => setNewProduct(e.target.value)}
                     placeholder="e.g. TRMNL X"
-                    className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
                   />
                 </div>
                 <div>
@@ -584,7 +584,7 @@ export function DashboardClient({
                     value={newHeading}
                     onChange={(e) => setNewHeading(e.target.value)}
                     placeholder="As Seen Online"
-                    className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
                   />
                 </div>
               </div>
@@ -599,7 +599,7 @@ export function DashboardClient({
                   value={newQuery}
                   onChange={(e) => setNewQuery(e.target.value)}
                   placeholder="e.g. trmnl, trmnl x"
-                  className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
                 />
               </div>
 
@@ -612,7 +612,7 @@ export function DashboardClient({
                   value={newContext}
                   onChange={(e) => setNewContext(e.target.value)}
                   placeholder="e.g. e-ink, display, dashboard, desk, smart home"
-                  className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
                 />
               </div>
 
@@ -625,7 +625,7 @@ export function DashboardClient({
                   value={newSubheading}
                   onChange={(e) => setNewSubheading(e.target.value)}
                   placeholder="Real creators sharing their experience"
-                  className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
                 />
               </div>
 
@@ -1320,7 +1320,7 @@ export function DashboardClient({
                         type="text"
                         value={editHeading}
                         onChange={(e) => setEditHeading(e.target.value)}
-                        className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
                       />
                     </div>
                     <div>
@@ -1331,7 +1331,7 @@ export function DashboardClient({
                         type="text"
                         value={editSubheading}
                         onChange={(e) => setEditSubheading(e.target.value)}
-                        className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
                       />
                     </div>
                   </div>
@@ -1344,7 +1344,7 @@ export function DashboardClient({
                       type="text"
                       value={editQuery}
                       onChange={(e) => setEditQuery(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
                     />
                   </div>
 
@@ -1356,7 +1356,7 @@ export function DashboardClient({
                       type="text"
                       value={editContext}
                       onChange={(e) => setEditContext(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-[#EAEAEA] px-3 py-2 text-sm outline-none focus:border-[#111111]"
+                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#111111] outline-none transition-all placeholder:text-neutral-400 focus:border-[#111111] focus:ring-2 focus:ring-black/[0.06]"
                     />
                   </div>
 
