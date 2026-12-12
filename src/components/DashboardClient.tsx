@@ -502,12 +502,7 @@ export function DashboardClient({
                           : "text-[#44423f] hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
                       }`}
                     >
-                      <span className="flex min-w-0 items-center gap-2">
-                        {active && (
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffce00]" />
-                        )}
-                        <span className="truncate">{wall.name}</span>
-                      </span>
+                      <span className="truncate">{wall.name}</span>
                       <span
                         className={`ml-2 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
                           active
