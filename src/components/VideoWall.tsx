@@ -64,7 +64,7 @@ function PlatformBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium tracking-tight ${
+      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium tracking-tight ${
         dark
           ? "bg-white/15 text-white backdrop-blur-md"
           : "bg-black/65 text-white backdrop-blur-md"
@@ -166,7 +166,7 @@ export function VideoWall({
   return (
     <section
       ref={containerRef}
-      className={`w-full rounded-2xl transition-colors ${
+      className={`w-full rounded-xl transition-colors ${
         compact ? "p-5" : "p-6 sm:p-8"
       } ${
         isDark
@@ -294,7 +294,7 @@ export function VideoWall({
           onClick={() => setActiveIndex(null)}
         >
           <div
-            className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-[#111113] text-white shadow-2xl md:flex-row"
+            className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-[#111113] text-white shadow-2xl md:flex-row"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -455,7 +455,7 @@ function VideoCard({
         <button
           type="button"
           onClick={onClick}
-          className={`relative block w-full overflow-hidden rounded-2xl bg-neutral-900 text-left cursor-pointer ring-1 transition-all duration-200 ${aspectClass} ${
+          className={`relative block w-full overflow-hidden rounded-xl bg-neutral-900 text-left cursor-pointer ring-1 transition-all duration-200 ${aspectClass} ${
             isDark
               ? "ring-white/10 group-hover:ring-white/25"
               : "ring-black/5 group-hover:ring-black/15"
@@ -480,7 +480,7 @@ function VideoCard({
 
           {/* Subtle top-left duration pill */}
           {duration && (
-            <span className="absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
+            <span className="absolute left-2.5 top-2.5 rounded-md bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
               {duration}
             </span>
           )}
@@ -530,7 +530,7 @@ function VideoCard({
             target="_blank"
             rel="noopener noreferrer"
             title={`Watch original on ${platformName}`}
-            className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-black/50 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md ring-1 ring-white/20 transition-colors hover:bg-white hover:text-[#111111]"
+            className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-lg bg-black/50 px-2 py-1.5 text-[11px] font-medium text-white backdrop-blur-md ring-1 ring-white/20 transition-colors hover:bg-white hover:text-[#111111]"
           >
             <PlatformIcon platform={video.platform} className="h-3 w-3" />
             <ExternalLink className="h-2.5 w-2.5 opacity-80" />
