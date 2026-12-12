@@ -48,9 +48,7 @@ export function ShopifyAdminClient({
   isSignedIn: boolean;
 }) {
   const [section, setSection] = useState<ShopifySection>("overview");
-  const [shopDomain, setShopDomain] = useState(
-    initialShop || "your-store.myshopify.com"
-  );
+  const [shopDomain, setShopDomain] = useState(initialShop || "");
   const [selectedWallId, setSelectedWallId] = useState<string>(
     bundles[0]?.wall.id ?? ""
   );
@@ -78,10 +76,15 @@ export function ShopifyAdminClient({
 
   const normalizedShop = shopDomain
     .trim()
+    .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "");
 
-  const themeEditorUrl = normalizedShop
+  const isValidMyShopifyDomain = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(
+    normalizedShop
+  );
+
+  const themeEditorUrl = isValidMyShopifyDomain
     ? `https://${normalizedShop}/admin/themes/current/editor?template=product`
     : "https://admin.shopify.com";
 
@@ -586,8 +589,15 @@ export function ShopifyAdminClient({
                               isSel ? "bg-[#F7F7F7]" : "hover:bg-[#FAFAFA]"
                             }`}
                           >
-                            <td className="px-5 py-3 font-semibold text-[#1A1A1A]">
-                              {b.wall.productName}
+                            <td className="px-5 py-3">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedWallId(b.wall.id)}
+                                aria-pressed={isSel}
+                                className="text-left font-semibold text-[#1A1A1A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#303030] cursor-pointer"
+                              >
+                                {b.wall.productName}
+                              </button>
                             </td>
                             <td className="px-4 py-3">
                               <code className="rounded-md bg-[#F1F1F1] px-2 py-0.5 font-mono text-[11px] text-[#303030]">
@@ -613,17 +623,20 @@ export function ShopifyAdminClient({
                             <td className="px-4 py-3">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <PolarisBadge tone="neutral">
-                                  {vCount} videos
+                                  {vCount} {vCount === 1 ? "video" : "videos"}
                                 </PolarisBadge>
                                 <PolarisBadge
                                   tone={cCount > 0 ? "success" : "neutral"}
                                   dot={cCount > 0}
                                 >
-                                  {cCount} codes
+                                  {cCount} {cCount === 1 ? "code" : "codes"}
                                 </PolarisBadge>
                               </div>
                             </td>
-                            <td className="px-5 py-3 text-right">
+                            <td
+                              className="px-5 py-3 text-right"
+                              onClick={(e) => e.stopPropagation()}
+                            >
                               <PolarisButton
                                 variant="secondary"
                                 onClick={() =>
