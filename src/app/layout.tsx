@@ -10,15 +10,15 @@ export const metadata: Metadata = {
 
 const clerkAppearance = {
   variables: {
-    colorPrimary: "#ffffff",
-    colorBackground: "#061a1c",
-    colorInputBackground: "#02090a",
-    colorInputText: "#ffffff",
-    colorText: "#ffffff",
-    colorTextSecondary: "#99b3ad",
-    colorNeutral: "#ffffff",
-    colorDanger: "#f87171",
-    colorSuccess: "#36f4a4",
+    colorPrimary: "#ff5065",
+    colorBackground: "#ffffff",
+    colorInputBackground: "#ffffff",
+    colorInputText: "#0e0f10",
+    colorText: "#0e0f10",
+    colorTextSecondary: "#666666",
+    colorNeutral: "#0e0f10",
+    colorDanger: "#ff5c35",
+    colorSuccess: "#059669",
     borderRadius: "8px",
     spacingUnit: "1rem",
     fontFamily: '"Intern", -apple-system, BlinkMacSystemFont, sans-serif',
@@ -28,44 +28,44 @@ const clerkAppearance = {
   elements: {
     rootBox: "w-full",
     cardBox:
-      "w-full rounded-xl border border-[#1e2c31] bg-[#061a1c] shadow-[0_20px_60px_rgba(0,0,0,0.45)] overflow-hidden",
-    card: "rounded-xl border-0 bg-[#061a1c] p-7 shadow-none",
+      "w-full rounded-xl border border-[#e6e6ec] bg-white shadow-[0_5px_25px_rgba(38,42,62,0.06)] overflow-hidden",
+    card: "rounded-xl border-0 bg-white p-7 shadow-none",
     headerTitle:
-      "text-lg font-semibold tracking-[-0.02em] text-white text-left",
-    headerSubtitle: "text-xs text-[#99b3ad] text-left mt-1",
+      "text-lg font-semibold tracking-[-0.02em] text-[#0e0f10] text-left",
+    headerSubtitle: "text-xs text-[#666666] text-left mt-1",
     socialButtonsBlockButton:
-      "rounded-lg border border-[#1e2c31] bg-[#072720] text-xs font-medium text-white shadow-none transition-colors hover:border-[#36f4a4]/50 hover:bg-[#0b332a]",
-    socialButtonsBlockButtonText: "text-xs font-medium text-white",
-    dividerLine: "bg-[#1e2c31]",
-    dividerText: "text-[11px] font-medium text-[#9797a2] uppercase tracking-wider",
-    formFieldLabel: "text-xs font-medium text-[#99b3ad] mb-1.5",
+      "rounded-lg border border-[#e6e6ec] bg-white text-xs font-medium text-[#0e0f10] shadow-none transition-colors hover:border-[#ff5065]/40 hover:bg-[#ffe9eb]/40",
+    socialButtonsBlockButtonText: "text-xs font-medium text-[#0e0f10]",
+    dividerLine: "bg-[#e6e6ec]",
+    dividerText: "text-[11px] font-medium text-[#7a7b7c] uppercase tracking-wider",
+    formFieldLabel: "text-xs font-medium text-[#0e0f10] mb-1.5",
     formFieldInput:
-      "rounded-lg border border-[#1e2c31] bg-[#02090a] px-3 py-2 text-sm text-white placeholder:text-[#71717a] shadow-none transition-all focus:border-[#36f4a4] focus:ring-2 focus:ring-[#36f4a4]/20",
+      "rounded-lg border border-[#e6e6ec] bg-white px-3 py-2 text-sm text-[#0e0f10] placeholder:text-[#7a7b7c] shadow-none transition-all focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15",
     formFieldInputShowPasswordButton:
-      "text-[#99b3ad] hover:text-white",
+      "text-[#7a7b7c] hover:text-[#0e0f10]",
     formButtonPrimary:
-      "w-full rounded-lg bg-white py-2.5 text-sm font-medium text-[#02090a] shadow-xs transition-colors hover:bg-neutral-200",
+      "w-full rounded-lg bg-[#ff5065] py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#ff5c35]",
     formButtonReset:
-      "rounded-lg text-xs font-medium text-[#99b3ad] hover:bg-[#072720] hover:text-white",
+      "rounded-lg text-xs font-medium text-[#666666] hover:bg-[#f4f4f8] hover:text-[#0e0f10]",
     otpCodeFieldInput:
-      "rounded-lg border border-[#1e2c31] bg-[#02090a] text-sm font-semibold text-white focus:border-[#36f4a4] focus:ring-2 focus:ring-[#36f4a4]/20",
+      "rounded-lg border border-[#e6e6ec] bg-white text-sm font-semibold text-[#0e0f10] focus:border-[#ff5065] focus:ring-2 focus:ring-[#ff5065]/15",
     alert:
-      "rounded-lg border border-red-500/30 bg-red-950/50 px-3 py-2 text-xs text-red-200",
-    alertText: "text-xs text-red-200",
+      "rounded-lg border border-[#ff5065]/30 bg-[#ffe9eb] px-3 py-2 text-xs text-[#0e0f10]",
+    alertText: "text-xs text-[#0e0f10]",
     identityPreview:
-      "rounded-lg border border-[#1e2c31] bg-[#072720] px-3 py-2",
-    identityPreviewText: "text-xs font-medium text-white",
+      "rounded-lg border border-[#e6e6ec] bg-[#f4f4f8] px-3 py-2",
+    identityPreviewText: "text-xs font-medium text-[#0e0f10]",
     identityPreviewEditButton:
-      "text-xs font-medium text-[#36f4a4] hover:underline",
+      "text-xs font-medium text-[#ff5065] hover:underline",
     footer:
-      "border-t border-[#1e2c31] bg-[#072720] px-7 py-4",
-    footerActionText: "text-xs text-[#99b3ad]",
+      "border-t border-[#e6e6ec] bg-[#f4f4f8] px-7 py-4",
+    footerActionText: "text-xs text-[#666666]",
     footerActionLink:
-      "text-xs font-medium text-[#36f4a4] hover:text-[#36f4a4] hover:underline",
+      "text-xs font-medium text-[#ff5065] hover:text-[#ff5c35] hover:underline",
     userButtonPopoverCard:
-      "rounded-xl border border-[#1e2c31] bg-[#061a1c] shadow-[0_12px_40px_rgba(0,0,0,0.45)]",
+      "rounded-xl border border-[#e6e6ec] bg-white shadow-[0_5px_25px_rgba(38,42,62,0.06)]",
     userButtonPopoverActionButton:
-      "rounded-lg text-xs font-medium text-[#99b3ad] hover:bg-[#072720] hover:text-white",
+      "rounded-lg text-xs font-medium text-[#0e0f10] hover:bg-[#ffe9eb]/60 hover:text-[#ff5065]",
     userButtonAvatarBox: "rounded-lg",
     avatarBox: "rounded-lg",
   },
@@ -80,7 +80,7 @@ export default function RootLayout({
 
   const body = (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-[#02090a] text-white">
+      <body className="min-h-full flex flex-col bg-white text-[#0e0f10]">
         {children}
       </body>
     </html>
