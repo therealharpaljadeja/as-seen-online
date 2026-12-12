@@ -900,71 +900,75 @@ export function DashboardClient({
             <div className="mx-auto max-w-6xl px-8 py-6">
               {activeTab === "preview" && (
                 <div className="space-y-4">
-                  {/* Dashboard Appearance Controls (outside the shopper preview) */}
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-xs font-medium text-[#63605d]">
-                        Layout
-                      </span>
-                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px] shadow-[0_1px_2px_rgba(45,44,43,0.03)]">
-                        {(["masonry", "grid", "carousel"] as WallLayout[]).map(
-                          (l) => (
-                            <button
-                              key={l}
-                              type="button"
-                              onClick={() =>
-                                handleQuickAppearance(selected.wall.id, {
-                                  layout: l,
-                                })
-                              }
-                              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
-                                selected.wall.layout === l
-                                  ? "bg-[#2d2c2b] font-medium text-white"
-                                  : "text-[#63605d] hover:text-[#2d2c2b]"
-                              }`}
-                            >
-                              {l === "masonry" ? (
-                                <Columns size={11.5} strokeWidth={1.8} />
-                              ) : l === "grid" ? (
-                                <Grid size={11.5} strokeWidth={1.8} />
-                              ) : (
-                                <Layers size={11.5} strokeWidth={1.8} />
-                              )}
-                              {l}
-                            </button>
-                          )
-                        )}
+                  {/* Dashboard Appearance Controls Card (separate from shopper preview) */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e2ded9] bg-white px-4 py-2.5 shadow-[0_1px_2px_rgba(45,44,43,0.04)]">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-[#63605d]">
+                          Layout
+                        </span>
+                        <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-[#f9f4f2] p-0.5 text-[11px]">
+                          {(["masonry", "grid", "carousel"] as WallLayout[]).map(
+                            (l) => (
+                              <button
+                                key={l}
+                                type="button"
+                                onClick={() =>
+                                  handleQuickAppearance(selected.wall.id, {
+                                    layout: l,
+                                  })
+                                }
+                                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
+                                  selected.wall.layout === l
+                                    ? "bg-[#2d2c2b] font-medium text-white shadow-[0_1px_2px_rgba(45,44,43,0.12)]"
+                                    : "text-[#63605d] hover:text-[#2d2c2b]"
+                                }`}
+                              >
+                                {l === "masonry" ? (
+                                  <Columns size={11.5} strokeWidth={1.8} />
+                                ) : l === "grid" ? (
+                                  <Grid size={11.5} strokeWidth={1.8} />
+                                ) : (
+                                  <Layers size={11.5} strokeWidth={1.8} />
+                                )}
+                                {l}
+                              </button>
+                            )
+                          )}
+                        </div>
                       </div>
 
                       <div className="h-4 w-px bg-[#e2ded9]" />
 
-                      <span className="text-xs font-medium text-[#63605d]">
-                        Theme
-                      </span>
-                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px] shadow-[0_1px_2px_rgba(45,44,43,0.03)]">
-                        {(["light", "dark"] as WallTheme[]).map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            onClick={() =>
-                              handleQuickAppearance(selected.wall.id, {
-                                theme: t,
-                              })
-                            }
-                            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
-                              selected.wall.theme === t
-                                ? "bg-[#2d2c2b] font-medium text-white"
-                                : "text-[#63605d] hover:text-[#2d2c2b]"
-                            }`}
-                          >
-                            {t === "light" ? (
-                              <Sun size={11.5} strokeWidth={1.8} />
-                            ) : (
-                              <Moon size={11.5} strokeWidth={1.8} />
-                            )}
-                            {t}
-                          </button>
-                        ))}
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-[#63605d]">
+                          Theme
+                        </span>
+                        <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-[#f9f4f2] p-0.5 text-[11px]">
+                          {(["light", "dark"] as WallTheme[]).map((t) => (
+                            <button
+                              key={t}
+                              type="button"
+                              onClick={() =>
+                                handleQuickAppearance(selected.wall.id, {
+                                  theme: t,
+                                })
+                              }
+                              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
+                                selected.wall.theme === t
+                                  ? "bg-[#2d2c2b] font-medium text-white shadow-[0_1px_2px_rgba(45,44,43,0.12)]"
+                                  : "text-[#63605d] hover:text-[#2d2c2b]"
+                              }`}
+                            >
+                              {t === "light" ? (
+                                <Sun size={11.5} strokeWidth={1.8} />
+                              ) : (
+                                <Moon size={11.5} strokeWidth={1.8} />
+                              )}
+                              {t}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
 
