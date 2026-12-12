@@ -1,10 +1,18 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { createSession, deleteSession, getUserBySessionToken } from "./db";
 import type { User } from "./types";
 
 const SESSION_COOKIE = "as_seen_session";
 const SESSION_TTL_DAYS = 30;
+
+export function isClerkConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY &&
+      process.env.CLERK_SECRET_KEY
+  );
+}
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -70,6 +78,28 @@ export async function clearCurrentSession(): Promise<void> {
 }
 
 export async function getCurrentUser(): Promise<User | null> {
+  if (isClerkConfigured()) {
+    const { userId } = await auth();
+    if (!userId) return null;
+    const cu = await currentUser();
+    const email =
+      cu?.primaryEmailAddress?.emailAddress ||
+      cu?.emailAddresses?.[0]?.emailAddress ||
+      `${userId}@clerk.user`;
+    const name =
+      [cu?.firstName, cu?.lastName].filter(Boolean).join(" ") ||
+      cu?.username ||
+      email.split("@")[0];
+    return {
+      id: userId,
+      email,
+      name,
+      createdAt: cu?.createdAt
+        ? new Date(cu.createdAt).toISOString()
+        : new Date().toISOString(),
+    };
+  }
+
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;

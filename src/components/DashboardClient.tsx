@@ -18,7 +18,6 @@ import {
   Layers,
   LayoutDashboard,
   Loader,
-  LogOut,
   Moon,
   Pin,
   Play,
@@ -30,6 +29,7 @@ import {
   Trash,
 } from "kubai-icons-react/line";
 import { CouponDropdown } from "@/components/CouponDropdown";
+import { DashboardAccountFooter } from "@/components/DashboardAccountFooter";
 import { PlatformIcon, platformLabel } from "@/components/PlatformIcon";
 import { VideoWall } from "@/components/VideoWall";
 import { formatCompactNumber, formatRelativeDate } from "@/lib/format";
@@ -507,23 +507,10 @@ export function DashboardClient({
         </div>
 
         <div className="border-t border-black/[0.06] pt-3.5">
-          <div className="flex items-center gap-2.5 px-2">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#111111] text-[11px] font-semibold uppercase text-white">
-              {(user.name || user.email).slice(0, 1)}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-[#111111]">{user.name}</p>
-              <p className="truncate text-[11px] text-neutral-500">{user.email}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="mt-2.5 flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-neutral-500 transition-colors hover:bg-black/[0.04] hover:text-[#111111] cursor-pointer"
-          >
-            <LogOut size={14} strokeWidth={1.8} />
-            Sign out
-          </button>
+          <DashboardAccountFooter
+            user={user}
+            onFallbackSignOut={handleSignOut}
+          />
         </div>
       </aside>
 
