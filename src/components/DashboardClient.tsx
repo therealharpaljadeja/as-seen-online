@@ -26,8 +26,10 @@ import {
   Settings,
   Sun,
   Sync,
+  Tag,
   Trash,
 } from "kubai-icons-react/line";
+import { CouponDropdown } from "@/components/CouponDropdown";
 import { PlatformIcon, platformLabel } from "@/components/PlatformIcon";
 import { VideoWall } from "@/components/VideoWall";
 import { formatCompactNumber, formatRelativeDate } from "@/lib/format";
@@ -35,6 +37,7 @@ import type {
   Platform,
   User,
   Wall,
+  WallCoupon,
   WallLayout,
   WallTheme,
   WallVideo,
@@ -43,9 +46,10 @@ import type {
 interface WallBundle {
   wall: Wall;
   videos: WallVideo[];
+  coupons: WallCoupon[];
 }
 
-type TabKey = "preview" | "curate" | "embed" | "settings";
+type TabKey = "preview" | "curate" | "coupons" | "embed" | "settings";
 
 const ALL_PLATFORMS: Platform[] = ["tiktok", "instagram", "youtube"];
 
@@ -88,6 +92,14 @@ export function DashboardClient({
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Manual coupon add state
+  const [couponCode, setCouponCode] = useState("");
+  const [couponDiscount, setCouponDiscount] = useState("");
+  const [couponHandle, setCouponHandle] = useState("");
+  const [couponPlatform, setCouponPlatform] = useState<Platform>("tiktok");
+  const [couponWatchUrl, setCouponWatchUrl] = useState("");
+  const [addingCoupon, setAddingCoupon] = useState(false);
 
   // Settings form state (synced with selected wall)
   const selected = useMemo(
@@ -166,6 +178,7 @@ export function DashboardClient({
       const created: WallBundle = {
         wall: data.wall,
         videos: data.videos || [],
+        coupons: data.coupons || [],
       };
       setBundles((prev) => [created, ...prev]);
       setSelectedId(created.wall.id);
@@ -208,12 +221,16 @@ export function DashboardClient({
       setBundles((prev) =>
         prev.map((b) =>
           b.wall.id === wallId
-            ? { wall: data.wall, videos: data.videos || [] }
+            ? {
+                wall: data.wall,
+                videos: data.videos || [],
+                coupons: data.coupons || b.coupons,
+              }
             : b
         )
       );
       setNotice(
-        `Refreshed cache with ${(data.videos || []).length} videos from Oriane.`
+        `Refreshed cache with ${(data.videos || []).length} videos and ${(data.coupons || []).length} creator coupon codes from Oriane.`
       );
     } catch {
       setError("Network error while refreshing.");
@@ -301,6 +318,82 @@ export function DashboardClient({
     });
   }
 
+  async function handleAddCoupon(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selected || !couponCode.trim()) return;
+    setAddingCoupon(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/walls/${selected.wall.id}/coupons`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: couponCode.trim(),
+          discountText: couponDiscount.trim() || null,
+          profileHandle: couponHandle.trim(),
+          platform: couponPlatform,
+          watchUrl: couponWatchUrl.trim() || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to add coupon code.");
+        return;
+      }
+      setBundles((prev) =>
+        prev.map((b) =>
+          b.wall.id === selected.wall.id
+            ? { ...b, coupons: [data.coupon, ...b.coupons] }
+            : b
+        )
+      );
+      setCouponCode("");
+      setCouponDiscount("");
+      setCouponHandle("");
+      setCouponWatchUrl("");
+      setNotice(`Added creator code ${data.coupon.code}.`);
+    } finally {
+      setAddingCoupon(false);
+    }
+  }
+
+  async function handleToggleCoupon(
+    wallId: string,
+    couponId: string,
+    hidden: boolean
+  ) {
+    setBundles((prev) =>
+      prev.map((b) =>
+        b.wall.id === wallId
+          ? {
+              ...b,
+              coupons: b.coupons.map((c) =>
+                c.id === couponId ? { ...c, hidden } : c
+              ),
+            }
+          : b
+      )
+    );
+    await fetch(`/api/walls/${wallId}/coupons/${couponId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hidden }),
+    });
+  }
+
+  async function handleDeleteCoupon(wallId: string, couponId: string) {
+    setBundles((prev) =>
+      prev.map((b) =>
+        b.wall.id === wallId
+          ? { ...b, coupons: b.coupons.filter((c) => c.id !== couponId) }
+          : b
+      )
+    );
+    await fetch(`/api/walls/${wallId}/coupons/${couponId}`, {
+      method: "DELETE",
+    });
+  }
+
   async function handleDeleteWall(wallId: string) {
     await fetch(`/api/walls/${wallId}`, { method: "DELETE" });
     const next = bundles.filter((b) => b.wall.id !== wallId);
@@ -322,8 +415,17 @@ export function DashboardClient({
     [selected]
   );
 
+  const visibleCoupons = useMemo(
+    () => (selected ? selected.coupons.filter((c) => !c.hidden) : []),
+    [selected]
+  );
+
   const scriptSnippet = selected
     ? `<div data-as-seen-online="${selected.wall.slug}"></div>\n<script src="${origin}/embed.js" async></script>`
+    : "";
+
+  const couponSnippet = selected
+    ? `<div data-as-seen-online-coupons="${selected.wall.slug}"></div>\n<script src="${origin}/embed.js" async></script>`
     : "";
 
   const iframeSnippet = selected
@@ -765,6 +867,11 @@ export function DashboardClient({
                 [
                   { id: "preview", label: "Preview", icon: LayoutDashboard },
                   { id: "curate", label: "Curate Videos", icon: Film },
+                  {
+                    id: "coupons",
+                    label: `Coupons (${visibleCoupons.length})`,
+                    icon: Tag,
+                  },
                   { id: "embed", label: "Embed Code", icon: Code },
                   { id: "settings", label: "Query & Settings", icon: Settings },
                 ] as const
@@ -977,14 +1084,197 @@ export function DashboardClient({
                 </div>
               )}
 
+              {activeTab === "coupons" && (
+                <div className="space-y-6">
+                  <div>
+                    <p className="mb-3 text-xs text-neutral-500">
+                      Live preview of the embeddable collapsible Creator Coupons
+                      component. Visitors click to expand and copy any creator
+                      code.
+                    </p>
+                    <div className="max-w-xl">
+                      <CouponDropdown
+                        coupons={visibleCoupons}
+                        productName={selected.wall.productName}
+                        theme={selected.wall.theme}
+                        defaultOpen
+                      />
+                    </div>
+                  </div>
+
+                  {/* Manual Add Coupon Form */}
+                  <form
+                    onSubmit={handleAddCoupon}
+                    className="rounded-xl border border-black/[0.07] bg-[#FAFAFA]/70 p-4"
+                  >
+                    <p className="text-xs font-semibold text-[#111111]">
+                      Add a Creator Coupon Code
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-neutral-500">
+                      Oriane automatically discovers codes when syncing, or you
+                      can add partner codes manually here.
+                    </p>
+                    <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-5">
+                      <input
+                        type="text"
+                        required
+                        value={couponCode}
+                        onChange={(e) => setCouponCode(e.target.value)}
+                        placeholder="Code (e.g. TRMNL10)"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 font-mono text-xs uppercase outline-none focus:border-[#111111]"
+                      />
+                      <input
+                        type="text"
+                        value={couponDiscount}
+                        onChange={(e) => setCouponDiscount(e.target.value)}
+                        placeholder="Offer (e.g. 10% off)"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#111111]"
+                      />
+                      <input
+                        type="text"
+                        value={couponHandle}
+                        onChange={(e) => setCouponHandle(e.target.value)}
+                        placeholder="@creatorhandle"
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#111111]"
+                      />
+                      <select
+                        value={couponPlatform}
+                        onChange={(e) =>
+                          setCouponPlatform(e.target.value as Platform)
+                        }
+                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#111111]"
+                      >
+                        <option value="tiktok">TikTok</option>
+                        <option value="instagram">Instagram</option>
+                        <option value="youtube">YouTube</option>
+                      </select>
+                      <button
+                        type="submit"
+                        disabled={addingCoupon}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#111111] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
+                      >
+                        <Plus size={13} strokeWidth={2} />
+                        {addingCoupon ? "Adding..." : "Add Code"}
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Coupon Curation Table */}
+                  <div className="overflow-hidden rounded-xl border border-black/[0.07]">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-black/[0.06] bg-[#FAFAFA] text-neutral-500">
+                        <tr>
+                          <th className="px-4 py-3 font-medium">Code</th>
+                          <th className="px-4 py-3 font-medium">Creator</th>
+                          <th className="px-4 py-3 font-medium">Platform</th>
+                          <th className="px-4 py-3 font-medium">Source</th>
+                          <th className="px-4 py-3 font-medium text-right">
+                            Actions
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-black/[0.06]">
+                        {selected.coupons.length === 0 ? (
+                          <tr>
+                            <td
+                              colSpan={5}
+                              className="px-4 py-8 text-center text-xs text-neutral-400"
+                            >
+                              No coupon codes cached for this wall yet. Click
+                              &ldquo;Refresh from Oriane&rdquo; to scan creator
+                              captions or add one above.
+                            </td>
+                          </tr>
+                        ) : (
+                          selected.coupons.map((c) => (
+                            <tr
+                              key={c.id}
+                              className={c.hidden ? "bg-neutral-50/70 opacity-60" : ""}
+                            >
+                              <td className="px-4 py-3">
+                                <span className="rounded-md border border-black/[0.08] bg-[#FAFAFA] px-2 py-0.5 font-mono text-xs font-semibold text-[#111111]">
+                                  {c.code}
+                                </span>
+                                {c.discountText && (
+                                  <span className="ml-2 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+                                    {c.discountText}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-4 py-3 font-medium text-[#111111]">
+                                @{c.profileHandle}
+                              </td>
+                              <td className="px-4 py-3 text-neutral-700">
+                                <span className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.07] bg-[#FAFAFA] px-2 py-0.5 text-[11px] font-medium">
+                                  <PlatformIcon
+                                    platform={c.platform}
+                                    className="h-3 w-3"
+                                  />
+                                  {platformLabel(c.platform)}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 capitalize text-neutral-500">
+                                {c.source}
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleToggleCoupon(
+                                        selected.wall.id,
+                                        c.id,
+                                        !c.hidden
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md border border-black/[0.09] px-2 py-1 text-[11px] text-neutral-600 transition-colors hover:bg-[#FAFAFA] cursor-pointer"
+                                  >
+                                    {c.hidden ? (
+                                      <>
+                                        <Eye size={12} strokeWidth={1.8} /> Show
+                                      </>
+                                    ) : (
+                                      <>
+                                        <EyeOff size={12} strokeWidth={1.8} /> Hide
+                                      </>
+                                    )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleDeleteCoupon(selected.wall.id, c.id)
+                                    }
+                                    aria-label="Delete coupon"
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-black/[0.09] text-neutral-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                                  >
+                                    <Trash size={12} strokeWidth={1.8} />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
               {activeTab === "embed" && (
                 <div className="space-y-5">
                   <SnippetCard
-                    title="HTML / Shopify / Webflow (Recommended)"
+                    title="Video Wall — HTML / Shopify / Webflow (Recommended)"
                     description="Drop these two lines into your product page. Renders inside an isolated Shadow DOM and loads from cache."
                     code={scriptSnippet}
                     copied={copiedKey === "script"}
                     onCopy={() => copySnippet("script", scriptSnippet)}
+                  />
+                  <SnippetCard
+                    title="Creator Coupons Dropdown — Collapsible Component"
+                    description="Embed a collapsible dropdown of creator coupon codes near your Add to Cart or checkout section. Uses the same embed.js script and database cache."
+                    code={couponSnippet}
+                    copied={copiedKey === "coupons"}
+                    onCopy={() => copySnippet("coupons", couponSnippet)}
                   />
                   <SnippetCard
                     title="React / Next.js Component"

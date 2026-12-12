@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DashboardClient } from "@/components/DashboardClient";
 import { getCurrentUser } from "@/lib/auth";
-import { getWallVideos, listWallsByUser } from "@/lib/db";
+import { getWallCoupons, getWallVideos, listWallsByUser } from "@/lib/db";
 import { dedupeCrossPlatformVideos } from "@/lib/oriane";
 
 export const dynamic = "force-dynamic";
@@ -21,10 +21,15 @@ export default async function DashboardPage() {
   const walls = await listWallsByUser(user.id);
   const initialWalls = await Promise.all(
     walls.map(async (wall) => {
-      const videos = dedupeCrossPlatformVideos(await getWallVideos(wall.id, true));
+      const [rawVideos, coupons] = await Promise.all([
+        getWallVideos(wall.id, true),
+        getWallCoupons(wall.id, true),
+      ]);
+      const videos = dedupeCrossPlatformVideos(rawVideos);
       return {
         wall,
         videos,
+        coupons,
       };
     })
   );

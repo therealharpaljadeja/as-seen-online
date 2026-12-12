@@ -2,7 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { createClient, type Client as LibsqlClient } from "@libsql/client";
 import { neon } from "@neondatabase/serverless";
-import type { Platform, User, Wall, WallLayout, WallTheme, WallVideo } from "./types";
+import type {
+  Platform,
+  User,
+  Wall,
+  WallCoupon,
+  WallLayout,
+  WallTheme,
+  WallVideo,
+} from "./types";
 
 type Row = Record<string, unknown>;
 
@@ -135,6 +143,24 @@ async function initSchema(adapter: SqlAdapter): Promise<void> {
       hidden INTEGER NOT NULL DEFAULT 0,
       pinned INTEGER NOT NULL DEFAULT 0,
       position INTEGER NOT NULL DEFAULT 0
+    )
+  `);
+
+  await adapter.execute(`
+    CREATE TABLE IF NOT EXISTS wall_coupons (
+      id TEXT PRIMARY KEY,
+      wall_id TEXT NOT NULL,
+      code TEXT NOT NULL,
+      discount_text TEXT,
+      profile_handle TEXT NOT NULL,
+      profile_display_name TEXT,
+      profile_picture_url TEXT,
+      platform TEXT NOT NULL,
+      watch_url TEXT,
+      source_snippet TEXT,
+      source TEXT NOT NULL DEFAULT 'oriane',
+      hidden INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
     )
   `);
 
@@ -526,4 +552,159 @@ export async function updateWallVideoFlags(
       [patch.pinned ? 1 : 0, videoId, wallId]
     );
   }
+}
+
+function rowToCoupon(row: Row): WallCoupon {
+  return {
+    id: String(row.id),
+    wallId: String(row.wall_id),
+    code: String(row.code),
+    discountText: row.discount_text ? String(row.discount_text) : null,
+    profileHandle: String(row.profile_handle),
+    profileDisplayName: row.profile_display_name
+      ? String(row.profile_display_name)
+      : null,
+    profilePictureUrl: row.profile_picture_url
+      ? String(row.profile_picture_url)
+      : null,
+    platform: String(row.platform) as Platform,
+    watchUrl: row.watch_url ? String(row.watch_url) : null,
+    sourceSnippet: row.source_snippet ? String(row.source_snippet) : null,
+    source: row.source === "manual" ? "manual" : "oriane",
+    hidden: Boolean(Number(row.hidden)),
+    createdAt: String(row.created_at),
+  };
+}
+
+export async function getWallCoupons(
+  wallId: string,
+  includeHidden = false
+): Promise<WallCoupon[]> {
+  const db = await getDb();
+  const rows = await db.query(
+    includeHidden
+      ? `SELECT * FROM wall_coupons WHERE wall_id = ? ORDER BY source DESC, created_at DESC`
+      : `SELECT * FROM wall_coupons WHERE wall_id = ? AND hidden = 0 ORDER BY source DESC, created_at DESC`,
+    [wallId]
+  );
+  return rows.map(rowToCoupon);
+}
+
+export async function replaceOrianeWallCoupons(
+  wallId: string,
+  coupons: Omit<WallCoupon, "hidden">[]
+): Promise<WallCoupon[]> {
+  const db = await getDb();
+  const existing = await getWallCoupons(wallId, true);
+  const existingHiddenByCode = new Map(
+    existing
+      .filter((c) => c.source === "oriane")
+      .map((c) => [c.code.toUpperCase(), c.hidden])
+  );
+  const manualCodes = new Set(
+    existing.filter((c) => c.source === "manual").map((c) => c.code.toUpperCase())
+  );
+
+  await db.execute(
+    `DELETE FROM wall_coupons WHERE wall_id = ? AND source = 'oriane'`,
+    [wallId]
+  );
+
+  for (const coupon of coupons) {
+    const upper = coupon.code.toUpperCase();
+    if (manualCodes.has(upper)) continue;
+    await db.execute(
+      `INSERT INTO wall_coupons (
+        id, wall_id, code, discount_text, profile_handle, profile_display_name,
+        profile_picture_url, platform, watch_url, source_snippet, source, hidden, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'oriane', ?, ?)`,
+      [
+        coupon.id,
+        wallId,
+        upper,
+        coupon.discountText,
+        coupon.profileHandle,
+        coupon.profileDisplayName,
+        coupon.profilePictureUrl,
+        coupon.platform,
+        coupon.watchUrl,
+        coupon.sourceSnippet,
+        existingHiddenByCode.get(upper) ? 1 : 0,
+        coupon.createdAt,
+      ]
+    );
+  }
+
+  return getWallCoupons(wallId, true);
+}
+
+export async function addManualWallCoupon(input: {
+  id: string;
+  wallId: string;
+  code: string;
+  discountText?: string | null;
+  profileHandle: string;
+  platform: Platform;
+  watchUrl?: string | null;
+}): Promise<WallCoupon> {
+  const db = await getDb();
+  const now = new Date().toISOString();
+  const upperCode = input.code.trim().toUpperCase();
+  const cleanHandle = input.profileHandle.trim().replace(/^@+/, "") || "creator";
+  await db.execute(
+    `INSERT INTO wall_coupons (
+      id, wall_id, code, discount_text, profile_handle, profile_display_name,
+      profile_picture_url, platform, watch_url, source_snippet, source, hidden, created_at
+    ) VALUES (?, ?, ?, ?, ?, NULL, NULL, ?, ?, NULL, 'manual', 0, ?)`,
+    [
+      input.id,
+      input.wallId,
+      upperCode,
+      input.discountText?.trim() || null,
+      cleanHandle,
+      input.platform,
+      input.watchUrl?.trim() || null,
+      now,
+    ]
+  );
+  return {
+    id: input.id,
+    wallId: input.wallId,
+    code: upperCode,
+    discountText: input.discountText?.trim() || null,
+    profileHandle: cleanHandle,
+    profileDisplayName: null,
+    profilePictureUrl: null,
+    platform: input.platform,
+    watchUrl: input.watchUrl?.trim() || null,
+    sourceSnippet: null,
+    source: "manual",
+    hidden: false,
+    createdAt: now,
+  };
+}
+
+export async function updateWallCouponFlags(
+  wallId: string,
+  couponId: string,
+  patch: { hidden?: boolean }
+): Promise<void> {
+  const db = await getDb();
+  if (patch.hidden !== undefined) {
+    await db.execute(
+      `UPDATE wall_coupons SET hidden = ? WHERE id = ? AND wall_id = ?`,
+      [patch.hidden ? 1 : 0, couponId, wallId]
+    );
+  }
+}
+
+export async function deleteWallCoupon(
+  wallId: string,
+  couponId: string
+): Promise<void> {
+  const db = await getDb();
+  await db.execute(
+    `DELETE FROM wall_coupons WHERE id = ? AND wall_id = ?`,
+    [couponId, wallId]
+  );
 }

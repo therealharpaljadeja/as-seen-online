@@ -365,10 +365,168 @@
       });
   }
 
+  function buildCouponStyles(isDark, origin) {
+    var bg = isDark ? "#111113" : "#FFFFFF";
+    var hoverBg = isDark ? "rgba(255,255,255,0.03)" : "#FAFAFA";
+    var ink = isDark ? "#FFFFFF" : "#111111";
+    var muted = isDark ? "#A3A3A3" : "#737373";
+    var border = isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)";
+    var chipBg = isDark ? "rgba(255,255,255,0.1)" : "#F5F5F5";
+    var chipInk = isDark ? "#D4D4D4" : "#525252";
+    var btnBg = isDark ? "rgba(255,255,255,0.05)" : "#FAFAFA";
+    var btnHover = isDark ? "rgba(255,255,255,0.12)" : "#F0F0F0";
+    var offerBg = isDark ? "rgba(16,185,129,0.16)" : "#ECFDF5";
+    var offerInk = isDark ? "#6EE7B7" : "#047857";
+
+    return (
+      "@font-face { font-family: 'Intern'; src: url('" + origin + "/fonts/Intern.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }" +
+      ":host { all: initial; display: block; width: 100%; font-family: 'Intern', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: " + ink + "; -webkit-font-smoothing: antialiased; line-height: 1.4; }" +
+      "* { box-sizing: border-box; }" +
+      ".asoc-box { width: 100%; border-radius: 12px; border: 1px solid " + border + "; background: " + bg + "; color: " + ink + "; overflow: hidden; font-family: inherit; }" +
+      ".asoc-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; font-family: inherit; transition: background 0.15s; }" +
+      ".asoc-trigger:hover { background: " + hoverBg + "; }" +
+      ".asoc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }" +
+      ".asoc-icon { width: 28px; height: 28px; border-radius: 8px; background: " + chipBg + "; color: " + ink + "; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }" +
+      ".asoc-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }" +
+      ".asoc-title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }" +
+      ".asoc-count { font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 6px; background: " + chipBg + "; color: " + chipInk + "; }" +
+      ".asoc-sub { margin: 2px 0 0; font-size: 11px; color: " + muted + "; }" +
+      ".asoc-chev { flex-shrink: 0; color: " + muted + "; transition: transform 0.2s; }" +
+      ".asoc-box[data-open='true'] .asoc-chev { transform: rotate(180deg); }" +
+      ".asoc-list { display: none; border-top: 1px solid " + border + "; }" +
+      ".asoc-box[data-open='true'] .asoc-list { display: block; }" +
+      ".asoc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; flex-wrap: wrap; border-top: 1px solid " + border + "; }" +
+      ".asoc-row:first-child { border-top: 0; }" +
+      ".asoc-creator { display: flex; align-items: center; gap: 10px; min-width: 0; }" +
+      ".asoc-av { width: 32px; height: 32px; border-radius: 999px; object-fit: cover; background: #262626; flex-shrink: 0; }" +
+      ".asoc-av-fb { width: 32px; height: 32px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-transform: uppercase; flex-shrink: 0; }" +
+      ".asoc-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }" +
+      ".asoc-handle { font-size: 12px; font-weight: 600; }" +
+      ".asoc-plat { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 6px; background: " + chipBg + "; color: " + chipInk + "; }" +
+      ".asoc-offer { font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 6px; background: " + offerBg + "; color: " + offerInk + "; }" +
+      ".asoc-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11px; color: " + muted + "; text-decoration: none; }" +
+      ".asoc-link:hover { color: " + ink + "; }" +
+      ".asoc-copy { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; border: 1px solid " + border + "; background: " + btnBg + "; color: " + ink + "; padding: 6px 12px; font-size: 12px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; cursor: pointer; transition: background 0.15s; }" +
+      ".asoc-copy:hover { background: " + btnHover + "; }" +
+      ".asoc-copy[data-copied='true'] { background: " + offerBg + "; color: " + offerInk + "; border-color: transparent; }" +
+      ".asoc-empty { padding: 20px 16px; text-align: center; font-size: 12px; color: " + muted + "; }"
+    );
+  }
+
+  function mountCouponContainer(el) {
+    if (el.getAttribute("data-aso-coupons-mounted") === "true") return;
+    el.setAttribute("data-aso-coupons-mounted", "true");
+
+    var slug = el.getAttribute("data-as-seen-online-coupons");
+    if (!slug) return;
+
+    var origin = el.getAttribute("data-host") || scriptOrigin || window.location.origin;
+    var themeOverride = el.getAttribute("data-theme");
+    var startOpen = el.getAttribute("data-open") === "true";
+
+    var root = el.shadowRoot || (el.attachShadow ? el.attachShadow({ mode: "open" }) : el);
+
+    fetch(origin + "/api/public/walls/" + encodeURIComponent(slug))
+      .then(function (r) {
+        if (!r.ok) throw new Error("Failed to load coupons");
+        return r.json();
+      })
+      .then(function (data) {
+        var wall = data.wall || {};
+        var coupons = data.coupons || [];
+        var isDark = (themeOverride || wall.theme) === "dark";
+        var productName = wall.productName || wall.name || "this product";
+
+        var listHtml = coupons.length === 0
+          ? '<div class="asoc-empty">No creator coupon codes available yet.</div>'
+          : coupons
+              .map(function (c) {
+                return (
+                  '<div class="asoc-row">' +
+                  '<div class="asoc-creator">' +
+                  (c.profilePictureUrl
+                    ? '<img class="asoc-av" referrerpolicy="no-referrer" loading="lazy" src="' + esc(c.profilePictureUrl) + '" alt="' + esc(c.profileHandle) + '" />'
+                    : '<div class="asoc-av-fb">' + esc((c.profileHandle || "CR").slice(0, 2)) + "</div>") +
+                  "<div>" +
+                  '<div class="asoc-meta">' +
+                  '<span class="asoc-handle">@' + esc(c.profileHandle) + "</span>" +
+                  '<span class="asoc-plat">' + platformIcon(c.platform) + " " + platformLabel(c.platform) + "</span>" +
+                  (c.discountText ? '<span class="asoc-offer">' + esc(c.discountText) + "</span>" : "") +
+                  "</div>" +
+                  (c.watchUrl
+                    ? '<a class="asoc-link" href="' + esc(c.watchUrl) + '" target="_blank" rel="noopener noreferrer">Watch creator video</a>'
+                    : "") +
+                  "</div>" +
+                  "</div>" +
+                  '<button type="button" class="asoc-copy" data-code="' + esc(c.code) + '">' +
+                  "<span>" + esc(c.code) + "</span>" +
+                  '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+                  "</button>" +
+                  "</div>"
+                );
+              })
+              .join("");
+
+        root.innerHTML =
+          "<style>" + buildCouponStyles(isDark, origin) + "</style>" +
+          '<div class="asoc-box" data-open="' + (startOpen ? "true" : "false") + '">' +
+          '<button type="button" class="asoc-trigger" aria-expanded="' + (startOpen ? "true" : "false") + '">' +
+          '<div class="asoc-left">' +
+          '<span class="asoc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>' +
+          "<div>" +
+          '<div class="asoc-title-row">' +
+          '<span class="asoc-title">Creator Coupon Codes</span>' +
+          '<span class="asoc-count">' + coupons.length + (coupons.length === 1 ? " code" : " codes") + "</span>" +
+          "</div>" +
+          '<p class="asoc-sub">' +
+          (coupons.length > 0
+            ? "Save on " + esc(productName) + " with verified creator codes"
+            : "No creator codes available for " + esc(productName) + " yet") +
+          "</p>" +
+          "</div>" +
+          "</div>" +
+          '<svg class="asoc-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+          "</button>" +
+          '<div class="asoc-list">' + listHtml + "</div>" +
+          "</div>";
+
+        var box = root.querySelector(".asoc-box");
+        var trigger = root.querySelector(".asoc-trigger");
+        if (box && trigger) {
+          trigger.addEventListener("click", function () {
+            var next = box.getAttribute("data-open") !== "true";
+            box.setAttribute("data-open", next ? "true" : "false");
+            trigger.setAttribute("aria-expanded", next ? "true" : "false");
+          });
+        }
+
+        root.querySelectorAll(".asoc-copy").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var code = btn.getAttribute("data-code") || "";
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(code).catch(function () {});
+            }
+            btn.setAttribute("data-copied", "true");
+            var label = btn.querySelector("span");
+            if (label) label.textContent = "Copied " + code;
+            setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              if (label) label.textContent = code;
+            }, 1800);
+          });
+        });
+      })
+      .catch(function () {});
+  }
+
   function init() {
     var nodes = document.querySelectorAll("[data-as-seen-online], [data-as-seen-online-slug]");
     for (var i = 0; i < nodes.length; i++) {
       mountContainer(nodes[i]);
+    }
+    var couponNodes = document.querySelectorAll("[data-as-seen-online-coupons]");
+    for (var j = 0; j < couponNodes.length; j++) {
+      mountCouponContainer(couponNodes[j]);
     }
   }
 

@@ -59,6 +59,22 @@ export interface WallVideo {
   position: number;
 }
 
+export interface WallCoupon {
+  id: string;
+  wallId: string;
+  code: string;
+  discountText: string | null;
+  profileHandle: string;
+  profileDisplayName: string | null;
+  profilePictureUrl: string | null;
+  platform: Platform;
+  watchUrl: string | null;
+  sourceSnippet: string | null;
+  source: "oriane" | "manual";
+  hidden: boolean;
+  createdAt: string;
+}
+
 export interface PublicWallPayload {
   wall: {
     slug: string;
@@ -91,10 +107,22 @@ export interface PublicWallPayload {
     publishedAt: string | null;
     pinned: boolean;
   }>;
+  coupons: Array<{
+    id: string;
+    code: string;
+    discountText: string | null;
+    profileHandle: string;
+    profileDisplayName: string | null;
+    profilePictureUrl: string | null;
+    platform: Platform;
+    watchUrl: string | null;
+    sourceSnippet: string | null;
+  }>;
   meta: {
     cached: boolean;
     cachedAt: string | null;
     videoCount: number;
+    couponCount: number;
     source: "database-cache";
   };
 }

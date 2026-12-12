@@ -1,5 +1,5 @@
 import { generateId } from "./auth";
-import type { Platform, WallVideo } from "./types";
+import type { Platform, WallCoupon, WallVideo } from "./types";
 
 const ORIANE_BASE_URL = "https://connect.oriane.xyz";
 
@@ -353,4 +353,245 @@ export async function searchOrianeVideos(opts: {
     .map((v, index) => ({ ...v, position: index }));
 
   return { videos, fallbackUsed };
+}
+
+const CODE_STOPWORDS = new Set([
+  "FOR",
+  "THE",
+  "AND",
+  "WITH",
+  "LINK",
+  "BELOW",
+  "HERE",
+  "THIS",
+  "THAT",
+  "FROM",
+  "YOUR",
+  "GET",
+  "SAVE",
+  "OFF",
+  "FREE",
+  "CLICK",
+  "CHECK",
+  "WATCH",
+  "VIDEO",
+  "DESCRIPTION",
+  "BIO",
+  "SHOP",
+  "STORE",
+  "SITE",
+  "APP",
+  "URL",
+  "HTTP",
+  "HTTPS",
+  "WWW",
+  "COM",
+  "ALL",
+  "NEW",
+  "NOW",
+  "TODAY",
+  "ONLY",
+  "MORE",
+  "BEST",
+  "YOU",
+  "OUR",
+  "USE",
+  "CODE",
+  "PROMO",
+  "COUPON",
+  "DISCOUNT",
+  "DEAL",
+  "DEALS",
+  "SALE",
+  "AT",
+  "ON",
+  "IN",
+  "TO",
+  "OF",
+  "IS",
+  "ARE",
+  "WAS",
+  "NOT",
+  "OUT",
+  "CAN",
+  "WILL",
+  "JUST",
+  "ALSO",
+  "EVEN",
+  "INTO",
+  "OVER",
+  "WHEN",
+  "WHAT",
+  "HOW",
+  "WHY",
+  "WHO",
+  "WHERE",
+  "THERE",
+  "THEIR",
+  "ABOUT",
+  "AFTER",
+  "BEFORE",
+  "CHECKOUT",
+]);
+
+function extractDiscountLabel(text: string): string | null {
+  const m = text.match(
+    /(?:up\s+to\s+)?(?:\$\d{1,4}\s*off|\d{1,2}%\s*off|free\s+(?:shipping|trial|gift|accessories|month))/i
+  );
+  if (!m) return null;
+  return m[0].replace(/\s+/g, " ").trim();
+}
+
+function extractBrandScopedChunks(
+  caption: string,
+  title: string | null,
+  brandTerms: string[]
+): string[] {
+  const normalizedTerms = brandTerms
+    .map((t) => t.toLowerCase().trim())
+    .filter((t) => t.length >= 2);
+
+  // Short social captions (TikTok / Instagram) are single-product posts
+  if (caption.length <= 420) {
+    return [caption];
+  }
+
+  // Long YouTube descriptions frequently bundle multiple unrelated sponsors.
+  // Restrict extraction to lines/adjacent lines that mention the brand.
+  const lines = caption.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const matchingWindows: string[] = [];
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const lower = lines[i].toLowerCase();
+    const mentionsBrand = normalizedTerms.some((term) => lower.includes(term));
+    if (mentionsBrand) {
+      const windowText = [lines[i - 1], lines[i], lines[i + 1]]
+        .filter(Boolean)
+        .join(" ");
+      matchingWindows.push(windowText);
+    }
+  }
+
+  if (matchingWindows.length === 0 && title) {
+    const lowerTitle = title.toLowerCase();
+    if (normalizedTerms.some((term) => lowerTitle.includes(term))) {
+      matchingWindows.push(caption.slice(0, 320));
+    }
+  }
+
+  return matchingWindows;
+}
+
+export function extractCouponsFromText(
+  text: string
+): Array<{ code: string; discountText: string | null; snippet: string }> {
+  const results: Array<{ code: string; discountText: string | null; snippet: string }> = [];
+  const pattern =
+    /(?:use\s+(?:my\s+)?(?:promo|discount|coupon|referral)?\s*code|(?:promo|discount|coupon|referral)\s+code|\bcode\s*[:#-])\s*["'`#]?([A-Za-z0-9][A-Za-z0-9_-]{2,19})["'`]?/gi;
+
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) {
+    const raw = match[1];
+    const upper = raw.toUpperCase();
+    if (CODE_STOPWORDS.has(upper)) continue;
+    // Reject purely lowercase common English words unless they contain digits
+    const isAllLower = raw === raw.toLowerCase();
+    const hasDigit = /\d/.test(raw);
+    if (isAllLower && !hasDigit && raw.length < 6) continue;
+    if (/^\d{4}$/.test(raw) && Number(raw) >= 2020 && Number(raw) <= 2030) continue;
+
+    const start = Math.max(0, match.index - 80);
+    const end = Math.min(text.length, match.index + match[0].length + 100);
+    const snippet = text.slice(start, end).replace(/\s+/g, " ").trim();
+    const discountText = extractDiscountLabel(snippet);
+
+    results.push({ code: upper, discountText, snippet });
+  }
+
+  return results;
+}
+
+export async function searchOrianeCoupons(opts: {
+  wallId: string;
+  query: string;
+  platforms: Platform[];
+}): Promise<Omit<WallCoupon, "hidden">[]> {
+  const apiKey = process.env.ORIANE_API_KEY;
+  if (!apiKey) return [];
+
+  const platforms: Platform[] =
+    opts.platforms.length > 0 ? opts.platforms : ["tiktok", "instagram", "youtube"];
+  const brandTerms = splitTerms(opts.query);
+  if (brandTerms.length === 0) return [];
+
+  const promoTerms = [
+    "use code",
+    "promo code",
+    "discount code",
+    "coupon code",
+    "coupon",
+    "code:",
+    "% off",
+    "off with code",
+  ];
+
+  let results: OrianeContentResult[] = [];
+  try {
+    results = await runOrianeQuery(
+      apiKey,
+      buildSearchPayload({
+        query: opts.query,
+        contextTerms: promoTerms.join(", "),
+        platforms,
+        positiveOnly: false,
+      }),
+      20,
+      "default"
+    );
+  } catch {
+    return [];
+  }
+
+  const now = new Date().toISOString();
+  const byCode = new Map<string, { coupon: Omit<WallCoupon, "hidden">; views: number }>();
+
+  for (const r of results) {
+    const caption = r.caption || "";
+    if (!caption) continue;
+
+    const chunks = extractBrandScopedChunks(caption, r.title ?? null, brandTerms);
+    const { watchUrl } = buildPlatformUrls(r.platform, r.platformId, r.profileHandle);
+
+    for (const chunk of chunks) {
+      const extracted = extractCouponsFromText(chunk);
+      for (const hit of extracted) {
+        const existing = byCode.get(hit.code);
+        const views = r.viewsCount ?? 0;
+        if (!existing || views > existing.views) {
+          byCode.set(hit.code, {
+            views,
+            coupon: {
+              id: generateId("cpn"),
+              wallId: opts.wallId,
+              code: hit.code,
+              discountText: hit.discountText,
+              profileHandle: r.profileHandle,
+              profileDisplayName: r.profileDisplayName ?? null,
+              profilePictureUrl: r.profilePictureUrl ?? null,
+              platform: r.platform,
+              watchUrl,
+              sourceSnippet: hit.snippet,
+              source: "oriane",
+              createdAt: now,
+            },
+          });
+        }
+      }
+    }
+  }
+
+  return Array.from(byCode.values())
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 12)
+    .map((entry) => entry.coupon);
 }
