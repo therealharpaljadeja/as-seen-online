@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Code,
   DatabaseCheck,
-  Globe,
   Play,
   Sparkles,
   Tag,
@@ -274,7 +273,12 @@ export default async function HomePage() {
                 {/* Column A: 30s scroll up */}
                 <div className="overflow-hidden">
                   <div className="hero-marquee-up flex flex-col gap-3">
-                    {[...leftReviewsColA, ...leftReviewsColA].map((rev, i) => (
+                    {[
+                      ...leftReviewsColA,
+                      ...leftReviewsColA,
+                      ...leftReviewsColA,
+                      ...leftReviewsColA,
+                    ].map((rev, i) => (
                       <div
                         key={`a-${i}`}
                         className="rounded-xl border border-[#1e2c31]/80 bg-[#061a1c] p-4"
@@ -302,7 +306,12 @@ export default async function HomePage() {
                 {/* Column B: 30s scroll down */}
                 <div className="hidden overflow-hidden sm:block">
                   <div className="hero-marquee-down flex flex-col gap-3">
-                    {[...leftReviewsColB, ...leftReviewsColB].map((rev, i) => (
+                    {[
+                      ...leftReviewsColB,
+                      ...leftReviewsColB,
+                      ...leftReviewsColB,
+                      ...leftReviewsColB,
+                    ].map((rev, i) => (
                       <div
                         key={`b-${i}`}
                         className="rounded-xl border border-[#1e2c31]/80 bg-[#061a1c] p-4"
@@ -359,7 +368,7 @@ export default async function HomePage() {
                   return (
                     <div key={colIdx} className="overflow-hidden">
                       <div className={`${animClass} flex flex-col gap-3`}>
-                        {[...col, ...col].map((tile, idx) => (
+                        {[...col, ...col, ...col, ...col].map((tile, idx) => (
                           <div
                             key={`${tile.id}-${idx}`}
                             className={`relative overflow-hidden rounded-xl border border-[#1e2c31] bg-gradient-to-br ${tile.gradient} ${tile.aspectClass}`}
@@ -429,13 +438,6 @@ export default async function HomePage() {
                 Replace text reviews with real creator videos.
               </h1>
 
-              <p className="mt-3 text-sm leading-relaxed text-[#99b3ad]">
-                Shoppers scroll past generic 5-star text blocks. Search TikTok,
-                Instagram, and YouTube with Oriane, cache authentic product
-                videos once, and embed a Pinterest-style video wall and creator
-                coupon dropdown on any storefront.
-              </p>
-
               <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                 <Link
                   href={user ? "/dashboard" : "/signup"}
@@ -452,21 +454,6 @@ export default async function HomePage() {
                     Sign in
                   </Link>
                 )}
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#1e2c31] pt-4 text-[11px] text-[#99b3ad]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Zap size={12} strokeWidth={2} className="text-[#36f4a4]" />0
-                  Oriane calls per visitor
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Globe
-                    size={12}
-                    strokeWidth={1.9}
-                    className="text-[#36f4a4]"
-                  />
-                  Shopify &amp; any HTML site
-                </span>
               </div>
             </div>
           </div>
