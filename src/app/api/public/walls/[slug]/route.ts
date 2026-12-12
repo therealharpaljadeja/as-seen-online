@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getWallBySlug, getWallVideos } from "@/lib/db";
+import { dedupeCrossPlatformVideos } from "@/lib/oriane";
 import type { PublicWallPayload } from "@/lib/types";
 
 const CORS_HEADERS = {
@@ -30,7 +31,8 @@ export async function GET(
     );
   }
 
-  const videos = await getWallVideos(wall.id, false);
+  const rawVideos = await getWallVideos(wall.id, false);
+  const videos = dedupeCrossPlatformVideos(rawVideos);
 
   const payload: PublicWallPayload = {
     wall: {

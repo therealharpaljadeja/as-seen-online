@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { VideoWall } from "@/components/VideoWall";
 import { getWallBySlug, getWallVideos } from "@/lib/db";
+import { dedupeCrossPlatformVideos } from "@/lib/oriane";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export default async function EmbedWallPage({
   const wall = await getWallBySlug(slug);
   if (!wall) notFound();
 
-  const videos = await getWallVideos(wall.id, false);
+  const videos = dedupeCrossPlatformVideos(await getWallVideos(wall.id, false));
   const theme = sp.theme === "dark" || sp.theme === "light" ? sp.theme : wall.theme;
   const layout =
     sp.layout === "grid" || sp.layout === "carousel" || sp.layout === "masonry"

@@ -112,6 +112,13 @@ const MASONRY_ASPECTS = [
   "aspect-[4/5]",
 ] as const;
 
+function getMasonryColumnCount(width: number): number {
+  if (width >= 960) return 4;
+  if (width >= 680) return 3;
+  if (width >= 420) return 2;
+  return 1;
+}
+
 export function VideoWall({
   heading,
   subheading,
@@ -121,9 +128,27 @@ export function VideoWall({
   compact = false,
 }: VideoWallProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [colCount, setColCount] = useState<number>(4);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const isDark = theme === "dark";
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const update = () => {
+      setColCount(getMasonryColumnCount(el.clientWidth));
+    };
+    update();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   const activeVideo =
     activeIndex !== null && videos[activeIndex]
@@ -156,8 +181,18 @@ export function VideoWall({
     carouselRef.current.scrollBy({ left: dir * 320, behavior: "smooth" });
   };
 
+  // Left-to-right column distribution so extra rows always fill from the left first
+  const masonryColumns: { video: VideoWallItem; index: number }[][] = Array.from(
+    { length: colCount },
+    () => []
+  );
+  videos.forEach((video, idx) => {
+    masonryColumns[idx % colCount].push({ video, index: idx });
+  });
+
   return (
     <section
+      ref={containerRef}
       className={`w-full rounded-2xl transition-colors ${
         compact ? "p-5" : "p-6 sm:p-8"
       } ${
@@ -250,15 +285,18 @@ export function VideoWall({
           )}
         </div>
       ) : layout === "masonry" ? (
-        <div className="columns-2 gap-4 sm:columns-3 lg:columns-4">
-          {videos.map((video, idx) => (
-            <div key={video.id} className="mb-5 break-inside-avoid">
-              <VideoCard
-                video={video}
-                isDark={isDark}
-                aspectClass={MASONRY_ASPECTS[idx % MASONRY_ASPECTS.length]}
-                onClick={() => setActiveIndex(idx)}
-              />
+        <div className="flex items-start gap-4">
+          {masonryColumns.map((col, colIdx) => (
+            <div key={colIdx} className="flex min-w-0 flex-1 flex-col gap-5">
+              {col.map(({ video, index }) => (
+                <VideoCard
+                  key={video.id}
+                  video={video}
+                  isDark={isDark}
+                  aspectClass={MASONRY_ASPECTS[index % MASONRY_ASPECTS.length]}
+                  onClick={() => setActiveIndex(index)}
+                />
+              ))}
             </div>
           ))}
         </div>
@@ -439,7 +477,7 @@ function VideoCard({
 
   return (
     <article className="group flex w-full flex-col">
-      {/* Pinterest-style clean rounded pin media */}
+      {/* Pinterest-style rounded video pin with social info directly on the video */}
       <div className="relative w-full">
         <button
           type="button"
@@ -464,12 +502,12 @@ function VideoCard({
             </div>
           )}
 
-          {/* Soft hover veil (unobstructed media at rest, Pinterest-style) */}
-          <div className="absolute inset-0 bg-black/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+          {/* Subtle bottom gradient for on-video social bar legibility */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
 
           {/* Subtle top-left duration pill */}
           {duration && (
-            <span className="absolute left-2.5 top-2.5 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
+            <span className="absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
               {duration}
             </span>
           )}
@@ -480,77 +518,38 @@ function VideoCard({
               <Play className="h-4 w-4 fill-current ml-0.5" />
             </div>
           </div>
-
-          {/* Hover-reveal engagement pill (bottom-left) */}
-          <div className="pointer-events-none absolute bottom-2.5 left-2.5 flex items-center gap-2 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100">
-            <span className="inline-flex items-center gap-1">
-              <Eye className="h-3 w-3" />
-              {formatCompactNumber(video.viewsCount)}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Heart className="h-3 w-3" />
-              {formatCompactNumber(video.likesCount)}
-            </span>
-          </div>
         </button>
 
-        {/* Pinterest-style hover action pill (top-right): direct link to original */}
-        <a
-          href={video.watchUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={`Open original on ${platformName}`}
-          className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#111111] shadow-sm backdrop-blur-md opacity-0 transition-all duration-200 hover:bg-white group-hover:opacity-100"
-        >
-          <PlatformIcon platform={video.platform} className="h-3 w-3" />
-          <span>{platformName}</span>
-          <ExternalLink className="h-2.5 w-2.5 opacity-70" />
-        </a>
-      </div>
-
-      {/* Pinterest-style below-pin metadata: clean title + creator row */}
-      <div className="mt-2 px-1">
-        {summary && (
-          <button
-            type="button"
-            onClick={onClick}
-            className={`line-clamp-2 w-full text-left text-[13px] font-medium leading-snug cursor-pointer transition-colors ${
-              isDark
-                ? "text-neutral-100 hover:text-white"
-                : "text-[#111111] hover:text-black"
-            }`}
-          >
-            {summary}
-          </button>
-        )}
-
-        <div className="mt-1.5 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1.5">
+        {/* On-video social info bar (bottom of pin): creator + stats + direct original link */}
+        <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             {video.profilePictureUrl ? (
               <img
                 src={video.profilePictureUrl}
                 alt={video.profileHandle}
                 referrerPolicy="no-referrer"
-                className="h-5 w-5 shrink-0 rounded-full object-cover bg-neutral-200"
+                className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-white/40 bg-neutral-800"
               />
             ) : (
-              <div
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold uppercase ${
-                  isDark
-                    ? "bg-white/10 text-neutral-300"
-                    : "bg-neutral-100 text-neutral-600"
-                }`}
-              >
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20 text-[10px] font-semibold uppercase text-white backdrop-blur-md">
                 {video.profileHandle.slice(0, 2)}
               </div>
             )}
-            <span
-              className={`truncate text-xs ${
-                isDark ? "text-neutral-400" : "text-neutral-600"
-              }`}
-            >
-              @{video.profileHandle}
-            </span>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-xs font-semibold text-white drop-shadow-xs">
+                @{video.profileHandle}
+              </p>
+              <div className="mt-0.5 flex items-center gap-2 text-[10px] font-medium text-white/80">
+                <span className="inline-flex items-center gap-0.5">
+                  <Eye className="h-2.5 w-2.5" />
+                  {formatCompactNumber(video.viewsCount)}
+                </span>
+                <span className="inline-flex items-center gap-0.5">
+                  <Heart className="h-2.5 w-2.5" />
+                  {formatCompactNumber(video.likesCount)}
+                </span>
+              </div>
+            </div>
           </div>
 
           <a
@@ -558,17 +557,28 @@ function VideoCard({
             target="_blank"
             rel="noopener noreferrer"
             title={`Watch original on ${platformName}`}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
-              isDark
-                ? "text-neutral-400 hover:bg-white/10 hover:text-white"
-                : "text-neutral-500 hover:bg-neutral-100 hover:text-[#111111]"
-            }`}
+            className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-black/50 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-md ring-1 ring-white/20 transition-colors hover:bg-white hover:text-[#111111]"
           >
             <PlatformIcon platform={video.platform} className="h-3 w-3" />
-            <ExternalLink className="h-2.5 w-2.5 opacity-75" />
+            <ExternalLink className="h-2.5 w-2.5 opacity-80" />
           </a>
         </div>
       </div>
+
+      {/* Clean Pinterest pin caption below */}
+      {summary && (
+        <button
+          type="button"
+          onClick={onClick}
+          className={`mt-2 px-1 line-clamp-2 w-full text-left text-[13px] font-medium leading-snug cursor-pointer transition-colors ${
+            isDark
+              ? "text-neutral-200 hover:text-white"
+              : "text-[#111111] hover:text-black"
+          }`}
+        >
+          {summary}
+        </button>
+      )}
     </article>
   );
 }
