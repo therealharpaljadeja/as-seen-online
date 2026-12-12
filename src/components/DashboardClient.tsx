@@ -28,6 +28,7 @@ import {
   Sync,
   Trash,
 } from "kubai-icons-react/line";
+import { PlatformIcon, platformLabel } from "@/components/PlatformIcon";
 import { VideoWall } from "@/components/VideoWall";
 import { formatCompactNumber, formatRelativeDate } from "@/lib/format";
 import type {
@@ -336,7 +337,7 @@ export function DashboardClient({
   return (
     <div className="flex min-h-screen bg-white text-[#111111]">
       {/* Left Sidebar (Alloy-inspired minimal rail) */}
-      <aside className="flex w-64 shrink-0 flex-col justify-between border-r border-black/[0.06] bg-[#FAFAFA] p-4">
+      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col justify-between border-r border-black/[0.06] bg-[#FAFAFA] p-4">
         <div>
           <Link
             href="/"
@@ -536,13 +537,14 @@ export function DashboardClient({
                           onClick={() =>
                             setNewPlatforms((prev) => togglePlatformIn(prev, p))
                           }
-                          className={`rounded-full border px-3 py-1 text-xs font-medium capitalize transition-colors cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                             active
                               ? "border-[#111111] bg-[#111111] text-white"
-                              : "border-[#EAEAEA] bg-white text-neutral-600 hover:bg-[#FAFAFA]"
+                              : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#FAFAFA]"
                           }`}
                         >
-                          {p === "youtube" ? "YouTube" : p === "tiktok" ? "TikTok" : "Instagram"}
+                          <PlatformIcon platform={p} className="h-3 w-3" />
+                          {platformLabel(p)}
                         </button>
                       );
                     })}
@@ -908,8 +910,11 @@ export function DashboardClient({
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-3 capitalize text-neutral-600">
-                            {v.platform}
+                          <td className="px-4 py-3 text-neutral-700">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.07] bg-[#FAFAFA] px-2.5 py-1 text-[11px] font-medium">
+                              <PlatformIcon platform={v.platform} className="h-3 w-3" />
+                              {platformLabel(v.platform)}
+                            </span>
                           </td>
                           <td className="px-4 py-3 text-neutral-600">
                             <div>{formatCompactNumber(v.viewsCount)} views</div>
@@ -1077,17 +1082,14 @@ export function DashboardClient({
                                   togglePlatformIn(prev, p)
                                 )
                               }
-                              className={`rounded-full border px-3 py-1 text-xs font-medium cursor-pointer ${
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                                 active
                                   ? "border-[#111111] bg-[#111111] text-white"
-                                  : "border-[#EAEAEA] text-neutral-600"
+                                  : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#FAFAFA]"
                               }`}
                             >
-                              {p === "youtube"
-                                ? "YouTube"
-                                : p === "tiktok"
-                                  ? "TikTok"
-                                  : "Instagram"}
+                              <PlatformIcon platform={p} className="h-3 w-3" />
+                              {platformLabel(p)}
                             </button>
                           );
                         })}

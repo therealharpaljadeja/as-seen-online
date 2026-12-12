@@ -246,7 +246,6 @@
       "</a>" +
       "</div>" +
       "</div>" +
-      (summary ? '<button type="button" class="aso-cap-btn" data-idx="' + idx + '">' + esc(summary) + "</button>" : "") +
       "</article>"
     );
   }

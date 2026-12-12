@@ -9,6 +9,7 @@ import {
   Zap,
 } from "kubai-icons-react/line";
 import { getCurrentUser } from "@/lib/auth";
+import { PlatformIcon } from "@/components/PlatformIcon";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,13 @@ export default async function HomePage() {
           <div className="mx-auto max-w-2xl text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white px-3.5 py-1 text-xs font-medium text-neutral-600 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
               <Sparkles size={13} strokeWidth={1.8} />
-              <span>Powered by Oriane · TikTok, Instagram &amp; YouTube</span>
+              <span>Powered by Oriane</span>
+              <span className="text-neutral-300">·</span>
+              <span className="inline-flex items-center gap-1.5 text-[#111111]">
+                <PlatformIcon platform="tiktok" className="h-3 w-3" />
+                <PlatformIcon platform="instagram" className="h-3 w-3" />
+                <PlatformIcon platform="youtube" className="h-3.5 w-3.5" />
+              </span>
             </div>
 
             <h1 className="mt-6 text-4xl font-semibold tracking-[-0.035em] text-[#111111] sm:text-[54px] sm:leading-[1.06]">
