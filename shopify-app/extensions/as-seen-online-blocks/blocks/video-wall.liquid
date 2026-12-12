@@ -1,0 +1,89 @@
+{% comment %}
+  As Seen Online — Pinterest-Style Creator Video Wall App Block
+  Loads cached Oriane TikTok, Instagram, and YouTube review videos via embed.js
+  (0 Oriane API calls on shopper page load).
+{% endcomment %}
+
+{% assign raw_host = block.settings.app_url | strip %}
+{% assign last_char = raw_host | slice: -1 %}
+{% if last_char == '/' %}
+  {% assign host_len = raw_host | size | minus: 1 %}
+  {% assign host_url = raw_host | slice: 0, host_len %}
+{% else %}
+  {% assign host_url = raw_host %}
+{% endif %}
+{% assign slug = block.settings.wall_slug | strip %}
+
+<div
+  class="aso-shopify-video-wall"
+  style="padding-top: {{ block.settings.padding_top }}px; padding-bottom: {{ block.settings.padding_bottom }}px;"
+  {{ block.shopify_attributes }}
+>
+  {% if slug != blank and host_url != blank %}
+    <div
+      data-as-seen-online="{{ slug | escape }}"
+      data-host="{{ host_url | escape }}"
+      {% if block.settings.theme != 'auto' %}data-theme="{{ block.settings.theme | escape }}"{% endif %}
+    ></div>
+    <script src="{{ host_url | escape }}/embed.js" async></script>
+  {% elsif request.design_mode %}
+    <div style="border: 1px dashed #c9cccf; border-radius: 12px; padding: 28px 20px; text-align: center; background: #f7f7f7; color: #303030; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
+      <p style="margin: 0 0 6px; font-size: 14px; font-weight: 600;">As Seen Online — Creator Video Wall</p>
+      <p style="margin: 0; font-size: 12px; color: #616161;">Enter your deployed App URL and Wall Slug in the block settings to load your cached creator video wall.</p>
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "As Seen Online Video Wall",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "app_url",
+      "label": "As Seen Online App URL",
+      "default": "https://as-seen-online.vercel.app",
+      "info": "Your deployed Vercel URL (no trailing slash)"
+    },
+    {
+      "type": "text",
+      "id": "wall_slug",
+      "label": "Video Wall Slug",
+      "placeholder": "e.g. trmnl-x",
+      "info": "Copy the wall slug from your As Seen Online dashboard"
+    },
+    {
+      "type": "select",
+      "id": "theme",
+      "label": "Color Theme",
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": "Match Dashboard Setting" },
+        { "value": "light", "label": "Light" },
+        { "value": "dark", "label": "Dark" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top Spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom Spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    }
+  ]
+}
+{% endschema %}
