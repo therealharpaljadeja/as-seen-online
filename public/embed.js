@@ -120,6 +120,11 @@
     var idx = startIndex;
     var host = document.createElement("div");
     host.setAttribute("data-aso-lightbox", "true");
+    // Override storefront resets like Shopify Dawn's `div:empty { display: none; }`
+    host.style.setProperty("display", "block", "important");
+    host.style.setProperty("position", "fixed", "important");
+    host.style.setProperty("inset", "0", "important");
+    host.style.setProperty("z-index", "2147483647", "important");
     document.body.appendChild(host);
     var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
 
