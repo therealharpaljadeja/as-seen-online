@@ -406,7 +406,7 @@
       ".asoc-offer { font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 6px; background: " + offerBg + "; color: " + offerInk + "; }" +
       ".asoc-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11px; color: " + muted + "; text-decoration: none; }" +
       ".asoc-link:hover { color: " + ink + "; }" +
-      ".asoc-copy { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; border: 1px solid " + border + "; background: " + btnBg + "; color: " + ink + "; padding: 6px 12px; font-size: 12px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; cursor: pointer; transition: background 0.15s; }" +
+      ".asoc-copy { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; border: 1px solid " + border + "; background: " + btnBg + "; color: " + ink + "; padding: 6px 12px; font-size: 12px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background 0.15s; }" +
       ".asoc-copy:hover { background: " + btnHover + "; }" +
       ".asoc-copy[data-copied='true'] { background: " + offerBg + "; color: " + offerInk + "; border-color: transparent; }" +
       ".asoc-empty { padding: 20px 16px; text-align: center; font-size: 12px; color: " + muted + "; }"
@@ -508,7 +508,7 @@
             }
             btn.setAttribute("data-copied", "true");
             var label = btn.querySelector("span");
-            if (label) label.textContent = "Copied " + code;
+            if (label) label.textContent = "Copied!";
             setTimeout(function () {
               btn.removeAttribute("data-copied");
               if (label) label.textContent = code;

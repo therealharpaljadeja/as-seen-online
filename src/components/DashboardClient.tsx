@@ -24,6 +24,7 @@ import {
   Play,
   Plus,
   Settings,
+  ShoppingBag,
   Sun,
   Sync,
   Tag,
@@ -503,6 +504,23 @@ export function DashboardClient({
                 })
               )}
             </div>
+          </div>
+          <div className="mt-6 border-t border-black/[0.06] pt-4">
+            <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+              Integrations
+            </p>
+            <Link
+              href="/shopify"
+              className="mt-2 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-neutral-600 transition-colors hover:bg-black/[0.04] hover:text-[#111111]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <ShoppingBag size={14} strokeWidth={1.8} />
+                Shopify App
+              </span>
+              <span className="rounded-md bg-[#CDFEE1] px-1.5 py-0.5 text-[10px] font-medium text-[#0C5132]">
+                OS 2.0
+              </span>
+            </Link>
           </div>
         </div>
 
