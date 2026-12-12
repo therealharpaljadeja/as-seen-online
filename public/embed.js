@@ -392,8 +392,11 @@
       ":host { all: initial; display: block; width: 100%; font-family: 'Intern', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: " + ink + "; -webkit-font-smoothing: antialiased; line-height: 1.4; }" +
       "* { box-sizing: border-box; }" +
       ".asoc-box { width: 100%; border-radius: 12px; border: 1px solid " + border + "; background: " + bg + "; color: " + ink + "; overflow: hidden; font-family: inherit; }" +
-      ".asoc-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; font-family: inherit; transition: background 0.15s; }" +
+      ".asoc-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; font-family: inherit; outline: none; transition: background 0.15s; }" +
+      ".asoc-trigger:focus-visible { box-shadow: inset 0 0 0 2px rgba(0,97,239,0.45); }" +
       ".asoc-trigger:hover { background: " + hoverBg + "; }" +
+      ".asoc-empty-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; }" +
+      ".asoc-empty-label { font-size: 12px; color: " + muted + "; white-space: nowrap; }" +
       ".asoc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }" +
       ".asoc-icon { width: 28px; height: 28px; border-radius: 8px; background: " + chipBg + "; color: " + ink + "; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }" +
       ".asoc-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }" +
@@ -448,54 +451,62 @@
         var wall = data.wall || {};
         var coupons = data.coupons || [];
         var isDark = (themeOverride || wall.theme) === "dark";
-        var productName = wall.productName || wall.name || "this product";
 
-        var listHtml = coupons.length === 0
-          ? '<div class="asoc-empty">No creator coupon codes available yet.</div>'
-          : coupons
-              .map(function (c) {
-                return (
-                  '<div class="asoc-row">' +
-                  '<div class="asoc-creator">' +
-                  (c.profilePictureUrl
-                    ? '<img class="asoc-av" referrerpolicy="no-referrer" loading="lazy" src="' + esc(c.profilePictureUrl) + '" alt="' + esc(c.profileHandle) + '" />'
-                    : '<div class="asoc-av-fb">' + esc((c.profileHandle || "CR").slice(0, 2)) + "</div>") +
-                  "<div>" +
-                  '<div class="asoc-meta">' +
-                  '<span class="asoc-handle">@' + esc(c.profileHandle) + "</span>" +
-                  '<span class="asoc-plat">' + platformIcon(c.platform) + " " + platformLabel(c.platform) + "</span>" +
-                  (c.discountText ? '<span class="asoc-offer">' + esc(c.discountText) + "</span>" : "") +
-                  "</div>" +
-                  (c.watchUrl
-                    ? '<a class="asoc-link" href="' + esc(c.watchUrl) + '" target="_blank" rel="noopener noreferrer">Watch creator video</a>'
-                    : "") +
-                  "</div>" +
-                  "</div>" +
-                  '<button type="button" class="asoc-copy" data-code="' + esc(c.code) + '">' +
-                  "<span>" + esc(c.code) + "</span>" +
-                  '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
-                  "</button>" +
-                  "</div>"
-                );
-              })
-              .join("");
+        var tagSvg =
+          '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
+
+        if (coupons.length === 0) {
+          root.innerHTML =
+            "<style>" + buildCouponStyles(isDark, origin) + "</style>" +
+            '<div class="asoc-box">' +
+            '<div class="asoc-empty-row">' +
+            '<div class="asoc-left">' +
+            '<span class="asoc-icon">' + tagSvg + "</span>" +
+            '<span class="asoc-title">Creator Coupon Codes</span>' +
+            "</div>" +
+            '<span class="asoc-empty-label">No codes yet</span>' +
+            "</div>" +
+            "</div>";
+          return;
+        }
+
+        var listHtml = coupons
+          .map(function (c) {
+            return (
+              '<div class="asoc-row">' +
+              '<div class="asoc-creator">' +
+              (c.profilePictureUrl
+                ? '<img class="asoc-av" referrerpolicy="no-referrer" loading="lazy" src="' + esc(c.profilePictureUrl) + '" alt="' + esc(c.profileHandle) + '" />'
+                : '<div class="asoc-av-fb">' + esc((c.profileHandle || "CR").slice(0, 2)) + "</div>") +
+              "<div>" +
+              '<div class="asoc-meta">' +
+              '<span class="asoc-handle">@' + esc(c.profileHandle) + "</span>" +
+              '<span class="asoc-plat">' + platformIcon(c.platform) + " " + platformLabel(c.platform) + "</span>" +
+              (c.discountText ? '<span class="asoc-offer">' + esc(c.discountText) + "</span>" : "") +
+              "</div>" +
+              (c.watchUrl
+                ? '<a class="asoc-link" href="' + esc(c.watchUrl) + '" target="_blank" rel="noopener noreferrer">Watch creator video</a>'
+                : "") +
+              "</div>" +
+              "</div>" +
+              '<button type="button" class="asoc-copy" data-code="' + esc(c.code) + '">' +
+              "<span>" + esc(c.code) + "</span>" +
+              '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+              "</button>" +
+              "</div>"
+            );
+          })
+          .join("");
 
         root.innerHTML =
           "<style>" + buildCouponStyles(isDark, origin) + "</style>" +
           '<div class="asoc-box" data-open="' + (startOpen ? "true" : "false") + '">' +
           '<button type="button" class="asoc-trigger" aria-expanded="' + (startOpen ? "true" : "false") + '">' +
           '<div class="asoc-left">' +
-          '<span class="asoc-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>' +
-          "<div>" +
+          '<span class="asoc-icon">' + tagSvg + "</span>" +
           '<div class="asoc-title-row">' +
           '<span class="asoc-title">Creator Coupon Codes</span>' +
-          '<span class="asoc-count">' + coupons.length + (coupons.length === 1 ? " code" : " codes") + "</span>" +
-          "</div>" +
-          '<p class="asoc-sub">' +
-          (coupons.length > 0
-            ? "Save on " + esc(productName) + " with verified creator codes"
-            : "No creator codes available for " + esc(productName) + " yet") +
-          "</p>" +
+          '<span class="asoc-count">' + coupons.length + "</span>" +
           "</div>" +
           "</div>" +
           '<svg class="asoc-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +

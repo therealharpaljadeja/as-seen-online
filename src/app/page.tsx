@@ -3,11 +3,11 @@ import {
   ArrowRight,
   Code,
   DatabaseCheck,
-  Play,
   Sparkles,
   Tag,
   Zap,
 } from "kubai-icons-react/line";
+import { BrandIcon } from "@/components/BrandIcon";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { getCurrentUser } from "@/lib/auth";
 import type { Platform } from "@/lib/types";
@@ -181,9 +181,7 @@ export default async function HomePage() {
             href="/"
             className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#2d2c2b]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f47d31] text-white">
-              <Play size={12} strokeWidth={2.2} />
-            </span>
+            <BrandIcon size={28} />
             <span>As Seen Online</span>
           </Link>
 
