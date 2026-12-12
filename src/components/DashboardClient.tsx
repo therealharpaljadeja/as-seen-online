@@ -94,7 +94,7 @@ export function DashboardClient({
     "instagram",
     "youtube",
   ]);
-  const [newPositiveOnly, setNewPositiveOnly] = useState(true);
+  const [newPositiveOnly, setNewPositiveOnly] = useState(false);
   const [newMaxVideos, setNewMaxVideos] = useState(12);
   const [newLayout, setNewLayout] = useState<WallLayout>("masonry");
   const [newTheme, setNewTheme] = useState<WallTheme>("light");
