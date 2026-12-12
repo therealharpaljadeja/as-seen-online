@@ -9,11 +9,28 @@
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #111111;
-  --muted: #666666;
-  --surface: #fafafa;
-  --border: #eaeaea;
+  /* Shopify Midnight Greenhouse palette */
+  --color-midnight-forest: #02090a;
+  --color-deep-lichen: #061a1c;
+  --color-shaded-fern: #072720;
+  --color-spruce-border: #1e2c31;
+  --color-abyss-indigo: #000a1e;
+  --color-pure-white: #ffffff;
+  --color-mist-gray: #a1a1aa;
+  --color-sage-gray: #99b3ad;
+  --color-faded-steel: #9dabad;
+  --color-soft-pearl: #9797a2;
+  --color-carbon-black: #000000;
+  --color-slate: #71717a;
+  --color-graphite: #333333;
+  --color-shopify-mint: #36f4a4;
+  --color-mossy-edge: #133b32;
+
+  --background: #02090a;
+  --foreground: #ffffff;
+  --muted: #99b3ad;
+  --surface: #061a1c;
+  --border: #1e2c31;
 }
 
 @theme inline {
@@ -30,4 +47,45 @@ body {
   font-family: "Intern", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes hero-scroll-up {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes hero-scroll-down {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-marquee-up {
+  animation: hero-scroll-up 30s linear infinite;
+  will-change: transform;
+}
+
+.hero-marquee-up-slow {
+  animation: hero-scroll-up 34s linear infinite;
+  will-change: transform;
+}
+
+.hero-marquee-down {
+  animation: hero-scroll-down 30s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-marquee-up,
+  .hero-marquee-up-slow,
+  .hero-marquee-down {
+    animation: none;
+  }
 }
