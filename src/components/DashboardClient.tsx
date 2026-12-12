@@ -33,6 +33,18 @@ import {
 import { CouponDropdown } from "@/components/CouponDropdown";
 import { DashboardAccountFooter } from "@/components/DashboardAccountFooter";
 import { PlatformIcon, platformLabel } from "@/components/PlatformIcon";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { VideoWall } from "@/components/VideoWall";
 import { formatCompactNumber, formatRelativeDate } from "@/lib/format";
 import type {
@@ -502,12 +514,7 @@ export function DashboardClient({
                           : "text-[#44423f] hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
                       }`}
                     >
-                      <span className="flex min-w-0 items-center gap-2">
-                        {active && (
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffce00]" />
-                        )}
-                        <span className="truncate">{wall.name}</span>
-                      </span>
+                      <span className="truncate">{wall.name}</span>
                       <span
                         className={`ml-2 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
                           active
@@ -577,82 +584,74 @@ export function DashboardClient({
 
             <form
               onSubmit={handleCreateWall}
-              className="mt-8 space-y-5 rounded-xl border border-black/[0.07] bg-white p-6"
+              className="mt-8 space-y-5 rounded-xl border border-[#e2ded9] bg-white p-6 shadow-[0_1px_3px_rgba(45,44,43,0.05)]"
             >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    Product Name
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label htmlFor="new-product">Product Name</Label>
+                  <Input
+                    id="new-product"
                     type="text"
                     required
                     value={newProduct}
                     onChange={(e) => setNewProduct(e.target.value)}
                     placeholder="e.g. TRMNL X"
-                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    Wall Heading
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label htmlFor="new-heading">Wall Heading</Label>
+                  <Input
+                    id="new-heading"
                     type="text"
                     value={newHeading}
                     onChange={(e) => setNewHeading(e.target.value)}
                     placeholder="As Seen Online"
-                    className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-neutral-700">
+              <div className="space-y-1.5">
+                <Label htmlFor="new-query">
                   Oriane Search Query (brand / product terms, comma-separated)
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="new-query"
                   type="text"
                   required
                   value={newQuery}
                   onChange={(e) => setNewQuery(e.target.value)}
                   placeholder="e.g. trmnl, trmnl x"
-                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-neutral-700">
+              <div className="space-y-1.5">
+                <Label htmlFor="new-context">
                   Context Keywords (optional — narrows results to relevant reviews)
-                </label>
-                <input
+                </Label>
+                <Input
+                  id="new-context"
                   type="text"
                   value={newContext}
                   onChange={(e) => setNewContext(e.target.value)}
                   placeholder="e.g. e-ink, display, dashboard, desk, smart home"
-                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-neutral-700">
-                  Subheading (optional)
-                </label>
-                <input
+              <div className="space-y-1.5">
+                <Label htmlFor="new-subheading">Subheading (optional)</Label>
+                <Input
+                  id="new-subheading"
                   type="text"
                   value={newSubheading}
                   onChange={(e) => setNewSubheading(e.target.value)}
                   placeholder="Real creators sharing their experience"
-                  className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    Platforms
-                  </label>
-                  <div className="mt-2 flex flex-wrap gap-2">
+                <div className="space-y-2">
+                  <Label>Platforms</Label>
+                  <div className="flex flex-wrap gap-2">
                     {ALL_PLATFORMS.map((p) => {
                       const active = newPlatforms.includes(p);
                       return (
@@ -662,13 +661,13 @@ export function DashboardClient({
                           onClick={() =>
                             setNewPlatforms((prev) => togglePlatformIn(prev, p))
                           }
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                          className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
                             active
-                              ? "border-[#0061ef] bg-[#0061ef] text-white"
-                              : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f9f4f2]"
+                              ? "border-[#2d2c2b] bg-[#2d2c2b] text-white"
+                              : "border-[#e2ded9] bg-white text-[#44423f] hover:bg-[#f9f4f2]"
                           }`}
                         >
-                          <PlatformIcon platform={p} className="h-3 w-3" />
+                          <PlatformIcon platform={p} className="h-3.5 w-3.5" />
                           {platformLabel(p)}
                         </button>
                       );
@@ -676,39 +675,39 @@ export function DashboardClient({
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    Max Cached Videos
-                  </label>
-                  <select
-                    value={newMaxVideos}
-                    onChange={(e) => setNewMaxVideos(Number(e.target.value))}
-                    className="mt-1.5 w-full rounded-lg border border-[#e2ded9] bg-white px-3 py-2 text-sm outline-none focus:border-[#0061ef]"
+                <div className="space-y-1.5">
+                  <Label htmlFor="new-max-videos">Max Cached Videos</Label>
+                  <Select
+                    value={String(newMaxVideos)}
+                    onValueChange={(v) => setNewMaxVideos(Number(v))}
                   >
-                    {[6, 12, 18, 24].map((n) => (
-                      <option key={n} value={n}>
-                        Up to {n} videos
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger id="new-max-videos">
+                      <SelectValue placeholder="Select max videos" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[6, 12, 18, 24].map((n) => (
+                        <SelectItem key={n} value={String(n)}>
+                          Up to {n} videos
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    Layout
-                  </label>
-                  <div className="mt-2 flex gap-2">
+                <div className="space-y-2">
+                  <Label>Layout</Label>
+                  <div className="flex gap-2">
                     {(["masonry", "grid", "carousel"] as WallLayout[]).map((l) => (
                       <button
                         key={l}
                         type="button"
                         onClick={() => setNewLayout(l)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
+                        className={`h-9 rounded-lg border px-3 text-xs font-medium capitalize transition-colors cursor-pointer ${
                           newLayout === l
-                            ? "border-[#0061ef] bg-[#0061ef] text-white"
-                            : "border-[#e2ded9] text-neutral-600 hover:bg-[#f9f4f2]"
+                            ? "border-[#2d2c2b] bg-[#2d2c2b] text-white"
+                            : "border-[#e2ded9] bg-white text-[#44423f] hover:bg-[#f9f4f2]"
                         }`}
                       >
                         {l}
@@ -716,20 +715,18 @@ export function DashboardClient({
                     ))}
                   </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700">
-                    Theme
-                  </label>
-                  <div className="mt-2 flex gap-2">
+                <div className="space-y-2">
+                  <Label>Theme</Label>
+                  <div className="flex gap-2">
                     {(["light", "dark"] as WallTheme[]).map((t) => (
                       <button
                         key={t}
                         type="button"
                         onClick={() => setNewTheme(t)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
+                        className={`h-9 rounded-lg border px-3 text-xs font-medium capitalize transition-colors cursor-pointer ${
                           newTheme === t
-                            ? "border-[#0061ef] bg-[#0061ef] text-white"
-                            : "border-[#e2ded9] text-neutral-600 hover:bg-[#f9f4f2]"
+                            ? "border-[#2d2c2b] bg-[#2d2c2b] text-white"
+                            : "border-[#e2ded9] bg-white text-[#44423f] hover:bg-[#f9f4f2]"
                         }`}
                       >
                         {t}
@@ -739,15 +736,21 @@ export function DashboardClient({
                 </div>
               </div>
 
-              <label className="flex items-center gap-2.5 text-xs text-neutral-700 cursor-pointer">
-                <input
-                  type="checkbox"
+              <div className="flex items-center gap-2.5 pt-1">
+                <Checkbox
+                  id="new-positive-only"
                   checked={newPositiveOnly}
-                  onChange={(e) => setNewPositiveOnly(e.target.checked)}
-                  className="h-4 w-4 rounded border-neutral-300 accent-[#111111]"
+                  onCheckedChange={(checked) =>
+                    setNewPositiveOnly(checked === true)
+                  }
                 />
-                Prefer positive sentiment reviews (auto-broadens if few transcripts are scored)
-              </label>
+                <Label
+                  htmlFor="new-positive-only"
+                  className="font-normal text-[#44423f] cursor-pointer"
+                >
+                  Prefer positive sentiment reviews (auto-broadens if few transcripts are scored)
+                </Label>
+              </div>
 
               {error && (
                 <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -755,16 +758,12 @@ export function DashboardClient({
                 </p>
               )}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0061ef] py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
-              >
+              <Button type="submit" size="lg" disabled={submitting} className="w-full">
                 {submitting && <Loader size={15} strokeWidth={2} className="animate-spin" />}
                 {submitting
                   ? "Searching Oriane & caching videos..."
                   : "Search Oriane & Create Wall"}
-              </button>
+              </Button>
             </form>
           </div>
         ) : (
@@ -1113,61 +1112,58 @@ export function DashboardClient({
                   </div>
 
                   {/* Manual Add Coupon Form */}
-                  <form
-                    onSubmit={handleAddCoupon}
-                    className="rounded-xl border border-black/[0.07] bg-[#f9f4f2]/70 p-4"
-                  >
-                    <p className="text-xs font-semibold text-[#2d2c2b]">
-                      Add a Creator Coupon Code
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-neutral-500">
-                      Oriane automatically discovers codes when syncing, or you
-                      can add partner codes manually here.
-                    </p>
-                    <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-5">
-                      <input
-                        type="text"
-                        required
-                        value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value)}
-                        placeholder="Code (e.g. TRMNL10)"
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 font-mono text-xs uppercase outline-none focus:border-[#0061ef]"
-                      />
-                      <input
-                        type="text"
-                        value={couponDiscount}
-                        onChange={(e) => setCouponDiscount(e.target.value)}
-                        placeholder="Offer (e.g. 10% off)"
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#0061ef]"
-                      />
-                      <input
-                        type="text"
-                        value={couponHandle}
-                        onChange={(e) => setCouponHandle(e.target.value)}
-                        placeholder="@creatorhandle"
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#0061ef]"
-                      />
-                      <select
-                        value={couponPlatform}
-                        onChange={(e) =>
-                          setCouponPlatform(e.target.value as Platform)
-                        }
-                        className="rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-xs outline-none focus:border-[#0061ef]"
-                      >
-                        <option value="tiktok">TikTok</option>
-                        <option value="instagram">Instagram</option>
-                        <option value="youtube">YouTube</option>
-                      </select>
-                      <button
-                        type="submit"
-                        disabled={addingCoupon}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0061ef] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
-                      >
-                        <Plus size={13} strokeWidth={2} />
-                        {addingCoupon ? "Adding..." : "Add Code"}
-                      </button>
-                    </div>
-                  </form>
+                  <Card className="p-5">
+                    <form onSubmit={handleAddCoupon}>
+                      <p className="text-xs font-semibold text-[#2d2c2b]">
+                        Add a Creator Coupon Code
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#63605d]">
+                        Oriane automatically discovers codes when syncing, or you
+                        can add partner codes manually here.
+                      </p>
+                      <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-5">
+                        <Input
+                          type="text"
+                          required
+                          value={couponCode}
+                          onChange={(e) => setCouponCode(e.target.value)}
+                          placeholder="Code (e.g. TRMNL10)"
+                          className="font-mono text-xs uppercase"
+                        />
+                        <Input
+                          type="text"
+                          value={couponDiscount}
+                          onChange={(e) => setCouponDiscount(e.target.value)}
+                          placeholder="Offer (e.g. 10% off)"
+                          className="text-xs"
+                        />
+                        <Input
+                          type="text"
+                          value={couponHandle}
+                          onChange={(e) => setCouponHandle(e.target.value)}
+                          placeholder="@creatorhandle"
+                          className="text-xs"
+                        />
+                        <Select
+                          value={couponPlatform}
+                          onValueChange={(v) => setCouponPlatform(v as Platform)}
+                        >
+                          <SelectTrigger className="text-xs">
+                            <SelectValue placeholder="Platform" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="tiktok">TikTok</SelectItem>
+                            <SelectItem value="instagram">Instagram</SelectItem>
+                            <SelectItem value="youtube">YouTube</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button type="submit" disabled={addingCoupon}>
+                          <Plus size={13} strokeWidth={2} />
+                          {addingCoupon ? "Adding..." : "Add Code"}
+                        </Button>
+                      </div>
+                    </form>
+                  </Card>
 
                   {/* Coupon Curation Table */}
                   <div className="overflow-hidden rounded-xl border border-black/[0.07]">
@@ -1315,62 +1311,52 @@ export function DashboardClient({
               )}
 
               {activeTab === "settings" && (
-                <div className="max-w-2xl space-y-5 rounded-xl border border-black/[0.07] p-6">
+                <Card className="max-w-2xl space-y-5 p-6">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-medium text-neutral-700">
-                        Wall Heading
-                      </label>
-                      <input
+                    <div className="space-y-1.5">
+                      <Label htmlFor="edit-heading">Wall Heading</Label>
+                      <Input
+                        id="edit-heading"
                         type="text"
                         value={editHeading}
                         onChange={(e) => setEditHeading(e.target.value)}
-                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium text-neutral-700">
-                        Subheading
-                      </label>
-                      <input
+                    <div className="space-y-1.5">
+                      <Label htmlFor="edit-subheading">Subheading</Label>
+                      <Input
+                        id="edit-subheading"
                         type="text"
                         value={editSubheading}
                         onChange={(e) => setEditSubheading(e.target.value)}
-                        className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                       />
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-700">
-                      Oriane Search Query
-                    </label>
-                    <input
+                  <div className="space-y-1.5">
+                    <Label htmlFor="edit-query">Oriane Search Query</Label>
+                    <Input
+                      id="edit-query"
                       type="text"
                       value={editQuery}
                       onChange={(e) => setEditQuery(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-700">
-                      Context Keywords
-                    </label>
-                    <input
+                  <div className="space-y-1.5">
+                    <Label htmlFor="edit-context">Context Keywords</Label>
+                    <Input
+                      id="edit-context"
                       type="text"
                       value={editContext}
                       onChange={(e) => setEditContext(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-[#2d2c2b] outline-none transition-all placeholder:text-neutral-400 focus:border-[#0061ef] focus:ring-2 focus:ring-[#0061ef]/15"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-medium text-neutral-700">
-                        Platforms
-                      </label>
-                      <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="space-y-2">
+                      <Label>Platforms</Label>
+                      <div className="flex flex-wrap gap-2">
                         {ALL_PLATFORMS.map((p) => {
                           const active = editPlatforms.includes(p);
                           return (
@@ -1382,69 +1368,76 @@ export function DashboardClient({
                                   togglePlatformIn(prev, p)
                                 )
                               }
-                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
                                 active
-                                  ? "border-[#0061ef] bg-[#0061ef] text-white"
-                                  : "border-black/[0.09] bg-white text-neutral-600 hover:bg-[#f9f4f2]"
+                                  ? "border-[#2d2c2b] bg-[#2d2c2b] text-white"
+                                  : "border-[#e2ded9] bg-white text-[#44423f] hover:bg-[#f9f4f2]"
                               }`}
                             >
-                              <PlatformIcon platform={p} className="h-3 w-3" />
+                              <PlatformIcon platform={p} className="h-3.5 w-3.5" />
                               {platformLabel(p)}
                             </button>
                           );
                         })}
                       </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium text-neutral-700">
-                        Max Cached Videos
-                      </label>
-                      <select
-                        value={editMaxVideos}
-                        onChange={(e) => setEditMaxVideos(Number(e.target.value))}
-                        className="mt-1.5 w-full rounded-lg border border-[#e2ded9] bg-white px-3 py-2 text-sm outline-none focus:border-[#0061ef]"
+                    <div className="space-y-1.5">
+                      <Label htmlFor="edit-max-videos">Max Cached Videos</Label>
+                      <Select
+                        value={String(editMaxVideos)}
+                        onValueChange={(v) => setEditMaxVideos(Number(v))}
                       >
-                        {[6, 12, 18, 24].map((n) => (
-                          <option key={n} value={n}>
-                            Up to {n} videos
-                          </option>
-                        ))}
-                      </select>
+                        <SelectTrigger id="edit-max-videos">
+                          <SelectValue placeholder="Select max videos" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[6, 12, 18, 24].map((n) => (
+                            <SelectItem key={n} value={String(n)}>
+                              Up to {n} videos
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
 
-                  <label className="flex items-center gap-2.5 text-xs text-neutral-700 cursor-pointer">
-                    <input
-                      type="checkbox"
+                  <div className="flex items-center gap-2.5 pt-1">
+                    <Checkbox
+                      id="edit-positive-only"
                       checked={editPositiveOnly}
-                      onChange={(e) => setEditPositiveOnly(e.target.checked)}
-                      className="h-4 w-4 rounded border-neutral-300 accent-[#111111]"
+                      onCheckedChange={(checked) =>
+                        setEditPositiveOnly(checked === true)
+                      }
                     />
-                    Prefer positive sentiment reviews
-                  </label>
+                    <Label
+                      htmlFor="edit-positive-only"
+                      className="font-normal text-[#44423f] cursor-pointer"
+                    >
+                      Prefer positive sentiment reviews
+                    </Label>
+                  </div>
 
-                  <div className="flex items-center gap-3 pt-2">
-                    <button
+                  <div className="flex items-center gap-3 border-t border-[#e2ded9] pt-4">
+                    <Button
                       type="button"
+                      variant="outline"
                       disabled={savingSettings}
                       onClick={() => handleSaveSettings(false)}
-                      className="rounded-lg border border-black/[0.1] bg-white px-4 py-2 text-xs font-medium text-[#2d2c2b] transition-colors hover:bg-[#f9f4f2] cursor-pointer"
                     >
                       Save settings
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       disabled={savingSettings || refreshing}
                       onClick={() => handleSaveSettings(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0061ef] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#0052cc] cursor-pointer"
                     >
                       {(savingSettings || refreshing) && (
                         <Loader size={13} strokeWidth={2} className="animate-spin" />
                       )}
                       Save &amp; Refresh from Oriane
-                    </button>
+                    </Button>
                   </div>
-                </div>
+                </Card>
               )}
             </div>
           </div>
