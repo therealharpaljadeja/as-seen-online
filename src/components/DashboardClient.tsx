@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -28,6 +28,7 @@ import {
   Sync,
   Tag,
   Trash,
+  X,
 } from "kubai-icons-react/line";
 import { CouponDropdown } from "@/components/CouponDropdown";
 import { DashboardAccountFooter } from "@/components/DashboardAccountFooter";
@@ -92,6 +93,12 @@ export function DashboardClient({
   const [savingSettings, setSavingSettings] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 3800);
+    return () => clearTimeout(t);
+  }, [notice]);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Manual coupon add state
@@ -761,168 +768,154 @@ export function DashboardClient({
             </form>
           </div>
         ) : (
-          <div className="mx-auto max-w-6xl px-8 py-8">
-            {/* Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2ded9] pb-5">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <h1 className="text-xl font-semibold tracking-tight">
-                    {selected.wall.name}
-                  </h1>
-                  <span className="rounded-md border border-[#e2ded9] bg-[#f9f4f2] px-2 py-0.5 font-mono text-[11px] text-neutral-500">
-                    {selected.wall.slug}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-neutral-500">
-                  Query: <span className="text-[#2d2c2b]">{selected.wall.query}</span>
-                  {selected.wall.contextTerms && (
-                    <>
-                      {" "}
-                      · Context:{" "}
-                      <span className="text-[#2d2c2b]">
-                        {selected.wall.contextTerms}
+          <div>
+            {/* Unified Sticky Workspace Header (Pro SaaS: Title + Inline Meta + Actions + Integrated Tabs) */}
+            <header className="sticky top-0 z-20 border-b border-[#e2ded9] bg-white">
+              <div className="mx-auto max-w-6xl px-8 pt-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h1 className="text-lg font-semibold tracking-tight text-[#2d2c2b]">
+                        {selected.wall.name}
+                      </h1>
+                      <span className="rounded-md border border-[#e2ded9] bg-[#f9f4f2] px-2 py-0.5 font-mono text-[11px] text-[#63605d]">
+                        {selected.wall.slug}
                       </span>
-                    </>
-                  )}
-                </p>
-              </div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        Cached
+                      </span>
+                    </div>
 
-              <div className="flex items-center gap-2">
-                <a
-                  href={`/embed/${selected.wall.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
-                >
-                  Open standalone
-                  <ExternalLink size={13} strokeWidth={1.8} />
-                </a>
-                <button
-                  type="button"
-                  disabled={refreshing}
-                  onClick={() => handleRefreshOriane(selected.wall.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0061ef] px-3 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
-                >
-                  <Sync
-                    size={13}
-                    strokeWidth={2}
-                    className={refreshing ? "animate-spin" : ""}
-                  />
-                  {refreshing ? "Refreshing..." : "Refresh from Oriane"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteWall(selected.wall.id)}
-                  aria-label="Delete wall"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/[0.09] text-neutral-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
-                >
-                  <Trash size={14} strokeWidth={1.8} />
-                </button>
-              </div>
-            </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#63605d]">
+                      <span className="inline-flex items-center gap-1">
+                        <Film size={12} strokeWidth={1.8} />
+                        <strong className="font-medium text-[#2d2c2b] tabular-nums">
+                          {visibleVideos.length}
+                        </strong>
+                        <span>/ {selected.videos.length} videos</span>
+                      </span>
+                      <span className="text-[#c6c1b9]">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock size={12} strokeWidth={1.8} />
+                        <span>
+                          {selected.wall.cachedAt
+                            ? `Synced ${formatRelativeDate(selected.wall.cachedAt)}`
+                            : "Not synced yet"}
+                        </span>
+                      </span>
+                      <span className="text-[#c6c1b9]">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <DatabaseCheck size={12} strokeWidth={1.8} className="text-emerald-600" />
+                        <span>0 Oriane calls/visit</span>
+                      </span>
+                      <span className="hidden text-[#c6c1b9] lg:inline">·</span>
+                      <span className="hidden truncate max-w-xs lg:inline" title={selected.wall.query}>
+                        Query: <span className="text-[#2d2c2b]">{selected.wall.query}</span>
+                      </span>
+                    </div>
+                  </div>
 
-            {/* Compact Status / Cache KPI Row */}
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-black/[0.07] bg-[#f9f4f2]/70 p-4">
-                <div className="flex items-center justify-between text-xs text-neutral-500">
-                  <span>Cached Videos</span>
-                  <Film size={14} strokeWidth={1.7} className="text-neutral-400" />
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`/embed/${selected.wall.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2ded9] bg-white px-3 py-1.5 text-xs font-medium text-[#44423f] transition-colors hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
+                    >
+                      Open standalone
+                      <ExternalLink size={13} strokeWidth={1.8} />
+                    </a>
+                    <button
+                      type="button"
+                      disabled={refreshing}
+                      onClick={() => handleRefreshOriane(selected.wall.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0061ef] px-3 py-1.5 text-xs font-medium text-white shadow-[0_2px_0_rgba(65,61,69,0.18)] transition-colors hover:bg-[#0052cc] disabled:opacity-50 cursor-pointer"
+                    >
+                      <Sync
+                        size={13}
+                        strokeWidth={2}
+                        className={refreshing ? "animate-spin" : ""}
+                      />
+                      {refreshing ? "Refreshing..." : "Refresh from Oriane"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteWall(selected.wall.id)}
+                      aria-label="Delete wall"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e2ded9] text-[#63605d] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                    >
+                      <Trash size={14} strokeWidth={1.8} />
+                    </button>
+                  </div>
                 </div>
-                <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
-                  {visibleVideos.length}
-                  <span className="ml-1.5 text-xs font-normal text-neutral-400">
-                    / {selected.videos.length} fetched
-                  </span>
-                </p>
-              </div>
-              <div className="rounded-xl border border-black/[0.07] bg-[#f9f4f2]/70 p-4">
-                <div className="flex items-center justify-between text-xs text-neutral-500">
-                  <span>Last Synced with Oriane</span>
-                  <Clock size={14} strokeWidth={1.7} className="text-neutral-400" />
-                </div>
-                <p className="mt-1.5 text-sm font-semibold text-[#2d2c2b]">
-                  {selected.wall.cachedAt
-                    ? formatRelativeDate(selected.wall.cachedAt)
-                    : "Not synced yet"}
-                </p>
-                <p className="mt-0.5 text-[11px] tabular-nums text-neutral-400">
-                  {selected.wall.orianeRequestCount} Oriane sync
-                  {selected.wall.orianeRequestCount === 1 ? "" : "s"} total
-                </p>
-              </div>
-              <div className="rounded-xl border border-black/[0.07] bg-[#f9f4f2]/70 p-4">
-                <div className="flex items-center justify-between text-xs text-neutral-500">
-                  <span>Visitor Embed Mode</span>
-                  <DatabaseCheck size={14} strokeWidth={1.7} className="text-emerald-600" />
-                </div>
-                <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  Served from Cache
-                </p>
-                <p className="mt-0.5 text-[11px] text-neutral-400">
-                  0 Oriane API calls on visitor page load
-                </p>
-              </div>
-            </div>
 
-            {(notice || error) && (
-              <div
-                className={`mt-4 rounded-xl border px-4 py-2.5 text-xs ${
-                  error
-                    ? "border-red-200 bg-red-50 text-red-700"
-                    : "border-black/[0.07] bg-[#f9f4f2] text-neutral-700"
-                }`}
-              >
-                {error || notice}
+                {/* Single-Level Integrated Workspace Tabs */}
+                <nav className="mt-4 -mb-px flex items-center gap-1 overflow-x-auto">
+                  {(
+                    [
+                      { id: "preview", label: "Preview", icon: LayoutDashboard },
+                      { id: "curate", label: "Curate Videos", icon: Film },
+                      {
+                        id: "coupons",
+                        label: "Coupons",
+                        count: visibleCoupons.length,
+                        icon: Tag,
+                      },
+                      { id: "embed", label: "Embed Code", icon: Code },
+                      { id: "settings", label: "Query & Settings", icon: Settings },
+                    ] as const
+                  ).map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`relative inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                          active
+                            ? "border-[#2d2c2b] text-[#2d2c2b]"
+                            : "border-transparent text-[#63605d] hover:text-[#2d2c2b]"
+                        }`}
+                      >
+                        <Icon size={13.5} strokeWidth={1.8} />
+                        <span>{tab.label}</span>
+                        {"count" in tab && (
+                          <span
+                            className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                              active
+                                ? "bg-[#2d2c2b] text-white"
+                                : "bg-[#f9f4f2] text-[#63605d]"
+                            }`}
+                          >
+                            {tab.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
               </div>
-            )}
+            </header>
 
-            {/* Tabs (Headspace Filter Pill Bar) */}
-            <div className="mt-6 flex flex-wrap items-center gap-2">
-              {(
-                [
-                  { id: "preview", label: "Preview", icon: LayoutDashboard },
-                  { id: "curate", label: "Curate Videos", icon: Film },
-                  {
-                    id: "coupons",
-                    label: `Coupons (${visibleCoupons.length})`,
-                    icon: Tag,
-                  },
-                  { id: "embed", label: "Embed Code", icon: Code },
-                  { id: "settings", label: "Query & Settings", icon: Settings },
-                ] as const
-              ).map((tab) => {
-                const Icon = tab.icon;
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
-                      active
-                        ? "border-[#2d2c2b] bg-[#2d2c2b] text-white shadow-[0_2px_0_rgba(65,61,69,0.2)]"
-                        : "border-[#e2ded9] bg-white text-[#44423f] hover:bg-[#f9f4f2] hover:text-[#2d2c2b]"
-                    }`}
-                  >
-                    <Icon size={14} strokeWidth={1.8} />
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Tab Content */}
-            <div className="mt-6">
+            {/* Tab Content on Warm Page Cream Canvas */}
+            <div className="mx-auto max-w-6xl px-8 py-6">
               {activeTab === "preview" && (
-                <div>
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-neutral-500">
-                      Live preview of your embeddable component. Click any video to
-                      test playback.
-                    </p>
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex items-center rounded-lg border border-black/[0.08] bg-[#f9f4f2] p-0.5 text-xs">
+                <div className="overflow-hidden rounded-xl border border-[#e2ded9] bg-white shadow-[0_1px_3px_rgba(45,44,43,0.05)]">
+                  {/* Integrated Preview Frame Chrome (No nested floating tab rows) */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2ded9] bg-[#f9f4f2]/80 px-4 py-2.5">
+                    <div className="flex items-center gap-2 text-xs text-[#63605d]">
+                      <span className="h-2 w-2 rounded-full bg-[#f47d31]" />
+                      <span className="font-medium text-[#2d2c2b]">Live Embed Preview</span>
+                      <span className="hidden text-[#c6c1b9] sm:inline">·</span>
+                      <span className="hidden text-[11px] sm:inline">
+                        Changes auto-save to Shopify & embeds
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px]">
                         {(["masonry", "grid", "carousel"] as WallLayout[]).map(
                           (l) => (
                             <button
@@ -933,25 +926,28 @@ export function DashboardClient({
                                   layout: l,
                                 })
                               }
-                              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 capitalize transition-all cursor-pointer ${
+                              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
                                 selected.wall.layout === l
-                                  ? "bg-white font-medium text-[#2d2c2b] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                                  : "text-neutral-500 hover:text-[#2d2c2b]"
+                                  ? "bg-[#2d2c2b] font-medium text-white"
+                                  : "text-[#63605d] hover:text-[#2d2c2b]"
                               }`}
                             >
                               {l === "masonry" ? (
-                                <Columns size={12} strokeWidth={1.8} />
+                                <Columns size={11.5} strokeWidth={1.8} />
                               ) : l === "grid" ? (
-                                <Grid size={12} strokeWidth={1.8} />
+                                <Grid size={11.5} strokeWidth={1.8} />
                               ) : (
-                                <Layers size={12} strokeWidth={1.8} />
+                                <Layers size={11.5} strokeWidth={1.8} />
                               )}
                               {l}
                             </button>
                           )
                         )}
                       </div>
-                      <div className="flex items-center rounded-lg border border-black/[0.08] bg-[#f9f4f2] p-0.5 text-xs">
+
+                      <div className="h-4 w-px bg-[#e2ded9]" />
+
+                      <div className="inline-flex items-center rounded-lg border border-[#e2ded9] bg-white p-0.5 text-[11px]">
                         {(["light", "dark"] as WallTheme[]).map((t) => (
                           <button
                             key={t}
@@ -961,16 +957,16 @@ export function DashboardClient({
                                 theme: t,
                               })
                             }
-                            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 capitalize transition-all cursor-pointer ${
+                            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
                               selected.wall.theme === t
-                                ? "bg-white font-medium text-[#2d2c2b] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-                                : "text-neutral-500 hover:text-[#2d2c2b]"
+                                ? "bg-[#2d2c2b] font-medium text-white"
+                                : "text-[#63605d] hover:text-[#2d2c2b]"
                             }`}
                           >
                             {t === "light" ? (
-                              <Sun size={12} strokeWidth={1.8} />
+                              <Sun size={11.5} strokeWidth={1.8} />
                             ) : (
-                              <Moon size={12} strokeWidth={1.8} />
+                              <Moon size={11.5} strokeWidth={1.8} />
                             )}
                             {t}
                           </button>
@@ -979,16 +975,14 @@ export function DashboardClient({
                     </div>
                   </div>
 
-                  <div className="overflow-hidden rounded-xl border border-black/[0.07]">
-                    <VideoWall
-                      heading={selected.wall.heading}
-                      subheading={selected.wall.subheading}
-                      layout={selected.wall.layout}
-                      theme={selected.wall.theme}
-                      videos={visibleVideos}
-                      compact
-                    />
-                  </div>
+                  <VideoWall
+                    heading={selected.wall.heading}
+                    subheading={selected.wall.subheading}
+                    layout={selected.wall.layout}
+                    theme={selected.wall.theme}
+                    videos={visibleVideos}
+                    compact
+                  />
                 </div>
               )}
 
@@ -1456,6 +1450,36 @@ export function DashboardClient({
           </div>
         )}
       </main>
+
+      {/* Floating Status Toast (replaces full-width layout-shifting banner) */}
+      {(notice || error) && (
+        <div
+          role="status"
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-[0_10px_30px_rgba(45,44,43,0.14)] ${
+            error
+              ? "border-red-200 bg-red-50 text-red-700"
+              : "border-[#2d2c2b] bg-[#2d2c2b] text-white"
+          }`}
+        >
+          {!error && (
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#ffce00] text-[#2d2c2b]">
+              <Check size={10} strokeWidth={2.6} />
+            </span>
+          )}
+          <span>{error || notice}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setNotice(null);
+            }}
+            aria-label="Dismiss"
+            className="ml-1 rounded p-0.5 opacity-70 transition-opacity hover:opacity-100 cursor-pointer"
+          >
+            <X size={12} strokeWidth={2} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
