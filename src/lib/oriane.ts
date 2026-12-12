@@ -99,11 +99,21 @@ function buildSearchPayload(opts: {
 
   const contextList = splitTerms(opts.contextTerms || "");
   if (contextList.length > 0) {
+    const contextHashtags = contextList
+      .map((t) => t.toLowerCase().replace(/[^a-z0-9]/g, ""))
+      .filter((t) => t.length >= 2);
     queries.push({
       operator: "or",
       filters: {
         caption: { includesExactly: { values: contextList, operator: "or" } },
         transcript: { includesExactly: { values: contextList, operator: "or" } },
+        ...(contextHashtags.length > 0
+          ? {
+              hashtags: {
+                includesExactly: { values: contextHashtags, operator: "or" },
+              },
+            }
+          : {}),
       },
     });
   }
@@ -275,36 +285,48 @@ export async function searchOrianeVideos(opts: {
   const platforms: Platform[] =
     opts.platforms.length > 0 ? opts.platforms : ["tiktok", "instagram", "youtube"];
 
-  const fetchLimit = Math.min(Math.max(opts.limit * 2, opts.limit + 6), 50);
+  const perPlatformLimit = Math.min(Math.max(opts.limit, 15), 40);
+
+  async function queryAcrossPlatforms(
+    positiveOnly: boolean
+  ): Promise<OrianeContentResult[]> {
+    const batches = await Promise.all(
+      platforms.map((platform) =>
+        runOrianeQuery(
+          apiKey!,
+          buildSearchPayload({
+            query: opts.query,
+            contextTerms: opts.contextTerms,
+            platforms: [platform],
+            positiveOnly,
+          }),
+          perPlatformLimit,
+          "basic"
+        )
+      )
+    );
+    const merged: OrianeContentResult[] = [];
+    const seen = new Set<string>();
+    for (const batch of batches) {
+      for (const item of batch) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push(item);
+        }
+      }
+    }
+    merged.sort((a, b) => (b.viewsCount ?? 0) - (a.viewsCount ?? 0));
+    return merged;
+  }
 
   let fallbackUsed = false;
-  const results = await runOrianeQuery(
-    apiKey,
-    buildSearchPayload({
-      query: opts.query,
-      contextTerms: opts.contextTerms,
-      platforms,
-      positiveOnly: opts.positiveOnly,
-    }),
-    fetchLimit,
-    "basic"
-  );
+  const results = await queryAcrossPlatforms(opts.positiveOnly);
 
-  // If positive sentiment filter is too restrictive (many videos lack processed sentiment),
-  // fall back cleanly to the non-sentiment-filtered query so the wall is populated.
-  if (opts.positiveOnly && results.length < 3) {
+  // If positive sentiment filter is too restrictive (many TikTok/Reel clips use music
+  // without spoken transcripts), supplement with non-sentiment-filtered matches.
+  if (opts.positiveOnly && results.length < Math.min(opts.limit, 8)) {
     fallbackUsed = true;
-    const broader = await runOrianeQuery(
-      apiKey,
-      buildSearchPayload({
-        query: opts.query,
-        contextTerms: opts.contextTerms,
-        platforms,
-        positiveOnly: false,
-      }),
-      fetchLimit,
-      "basic"
-    );
+    const broader = await queryAcrossPlatforms(false);
     const seen = new Set(results.map((r) => r.id));
     for (const item of broader) {
       if (!seen.has(item.id)) {
