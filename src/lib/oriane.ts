@@ -154,6 +154,108 @@ async function runOrianeQuery(
   return json.data?.results ?? [];
 }
 
+function normalizeHandle(handle: string): string {
+  return handle.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function tokenizeText(text: string): Set<string> {
+  const cleaned = text
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/#[a-z0-9_]+/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ");
+  const words = cleaned.split(/\s+/).filter((w) => w.length >= 3);
+  return new Set(words);
+}
+
+function textSimilarity(a: Set<string>, b: Set<string>): { jaccard: number; overlap: number } {
+  if (a.size === 0 || b.size === 0) return { jaccard: 0, overlap: 0 };
+  let overlap = 0;
+  for (const w of a) {
+    if (b.has(w)) overlap += 1;
+  }
+  const union = a.size + b.size - overlap;
+  return { jaccard: union > 0 ? overlap / union : 0, overlap };
+}
+
+export interface DedupeCandidate {
+  platform: Platform;
+  platformId: string;
+  profileHandle: string;
+  title: string | null;
+  caption: string | null;
+  duration: number | null;
+  viewsCount: number;
+  likesCount: number;
+  thumbnailUrl?: string | null;
+}
+
+function engagementScore(item: DedupeCandidate): number {
+  const thumbBonus = item.thumbnailUrl ? 1000 : 0;
+  return (item.viewsCount || 0) + (item.likesCount || 0) * 10 + thumbBonus;
+}
+
+/**
+ * Removes exact and cross-platform duplicate posts (e.g. a creator uploading
+ * the same clip to both TikTok and Instagram Reels), keeping the higher-engagement post.
+ */
+export function dedupeCrossPlatformVideos<T extends DedupeCandidate>(items: T[]): T[] {
+  const kept: { item: T; handle: string; tokens: Set<string> }[] = [];
+
+  for (const item of items) {
+    const handle = normalizeHandle(item.profileHandle || "");
+    const tokens = tokenizeText(`${item.title || ""} ${item.caption || ""}`);
+
+    let duplicateIndex = -1;
+
+    for (let i = 0; i < kept.length; i += 1) {
+      const existing = kept[i];
+      if (
+        existing.item.platform === item.platform &&
+        existing.item.platformId === item.platformId
+      ) {
+        duplicateIndex = i;
+        break;
+      }
+
+      const sameCreator = Boolean(handle) && handle === existing.handle;
+      const bothHaveDuration =
+        typeof item.duration === "number" &&
+        item.duration > 0 &&
+        typeof existing.item.duration === "number" &&
+        existing.item.duration > 0;
+      const durationDiff = bothHaveDuration
+        ? Math.abs((item.duration as number) - (existing.item.duration as number))
+        : Number.POSITIVE_INFINITY;
+      const { jaccard, overlap } = textSimilarity(tokens, existing.tokens);
+
+      if (sameCreator) {
+        const sameClipByDurationAndText =
+          durationDiff <= 3 && (jaccard >= 0.2 || overlap >= 3);
+        const sameClipByDurationOnly =
+          durationDiff <= 1.5 && (tokens.size < 4 || existing.tokens.size < 4);
+        const sameClipByTextOnly = jaccard >= 0.45 && overlap >= 3;
+
+        if (sameClipByDurationAndText || sameClipByDurationOnly || sameClipByTextOnly) {
+          duplicateIndex = i;
+          break;
+        }
+      } else if (durationDiff <= 3 && jaccard >= 0.7 && overlap >= 5) {
+        duplicateIndex = i;
+        break;
+      }
+    }
+
+    if (duplicateIndex === -1) {
+      kept.push({ item, handle, tokens });
+    } else if (engagementScore(item) > engagementScore(kept[duplicateIndex].item)) {
+      kept[duplicateIndex] = { item, handle, tokens };
+    }
+  }
+
+  return kept.map((entry) => entry.item);
+}
+
 export async function searchOrianeVideos(opts: {
   wallId: string;
   query: string;
@@ -173,8 +275,10 @@ export async function searchOrianeVideos(opts: {
   const platforms: Platform[] =
     opts.platforms.length > 0 ? opts.platforms : ["tiktok", "instagram", "youtube"];
 
+  const fetchLimit = Math.min(Math.max(opts.limit * 2, opts.limit + 6), 50);
+
   let fallbackUsed = false;
-  let results = await runOrianeQuery(
+  const results = await runOrianeQuery(
     apiKey,
     buildSearchPayload({
       query: opts.query,
@@ -182,7 +286,7 @@ export async function searchOrianeVideos(opts: {
       platforms,
       positiveOnly: opts.positiveOnly,
     }),
-    opts.limit,
+    fetchLimit,
     "basic"
   );
 
@@ -198,7 +302,7 @@ export async function searchOrianeVideos(opts: {
         platforms,
         positiveOnly: false,
       }),
-      opts.limit,
+      fetchLimit,
       "basic"
     );
     const seen = new Set(results.map((r) => r.id));
@@ -208,10 +312,9 @@ export async function searchOrianeVideos(opts: {
         seen.add(item.id);
       }
     }
-    results = results.slice(0, opts.limit);
   }
 
-  const videos: Omit<WallVideo, "hidden" | "pinned">[] = results.map((r, index) => {
+  const mapped: Omit<WallVideo, "hidden" | "pinned">[] = results.map((r, index) => {
     const { watchUrl, embedUrl } = buildPlatformUrls(
       r.platform,
       r.platformId,
@@ -244,6 +347,10 @@ export async function searchOrianeVideos(opts: {
       position: index,
     };
   });
+
+  const videos = dedupeCrossPlatformVideos(mapped)
+    .slice(0, opts.limit)
+    .map((v, index) => ({ ...v, position: index }));
 
   return { videos, fallbackUsed };
 }
