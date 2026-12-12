@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getWallById, replaceWallVideos, updateWall } from "@/lib/db";
-import { searchOrianeVideos } from "@/lib/oriane";
+import {
+  getWallById,
+  replaceOrianeWallCoupons,
+  replaceWallVideos,
+  updateWall,
+} from "@/lib/db";
+import { searchOrianeCoupons, searchOrianeVideos } from "@/lib/oriane";
 
 export async function POST(
   req: Request,
@@ -35,21 +40,30 @@ export async function POST(
       }
     }
 
-    const result = await searchOrianeVideos({
-      wallId: wall.id,
-      query: wall.query,
-      contextTerms: wall.contextTerms,
-      platforms: wall.platforms,
-      positiveOnly: wall.positiveOnly,
-      limit: wall.maxVideos,
-    });
+    const [result, foundCoupons] = await Promise.all([
+      searchOrianeVideos({
+        wallId: wall.id,
+        query: wall.query,
+        contextTerms: wall.contextTerms,
+        platforms: wall.platforms,
+        positiveOnly: wall.positiveOnly,
+        limit: wall.maxVideos,
+      }),
+      searchOrianeCoupons({
+        wallId: wall.id,
+        query: wall.query,
+        platforms: wall.platforms,
+      }),
+    ]);
 
     const videos = await replaceWallVideos(wall.id, result.videos);
+    const coupons = await replaceOrianeWallCoupons(wall.id, foundCoupons);
     const updatedWall = await getWallById(wall.id);
 
     return NextResponse.json({
       wall: updatedWall,
       videos,
+      coupons,
       fallbackUsed: result.fallbackUsed,
     });
   } catch (err) {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getWallBySlug, getWallVideos } from "@/lib/db";
+import { getWallBySlug, getWallCoupons, getWallVideos } from "@/lib/db";
 import { dedupeCrossPlatformVideos } from "@/lib/oriane";
 import type { PublicWallPayload } from "@/lib/types";
 
@@ -31,7 +31,10 @@ export async function GET(
     );
   }
 
-  const rawVideos = await getWallVideos(wall.id, false);
+  const [rawVideos, coupons] = await Promise.all([
+    getWallVideos(wall.id, false),
+    getWallCoupons(wall.id, false),
+  ]);
   const videos = dedupeCrossPlatformVideos(rawVideos);
 
   const payload: PublicWallPayload = {
@@ -66,10 +69,22 @@ export async function GET(
       publishedAt: v.publishedAt,
       pinned: v.pinned,
     })),
+    coupons: coupons.map((c) => ({
+      id: c.id,
+      code: c.code,
+      discountText: c.discountText,
+      profileHandle: c.profileHandle,
+      profileDisplayName: c.profileDisplayName,
+      profilePictureUrl: c.profilePictureUrl,
+      platform: c.platform,
+      watchUrl: c.watchUrl,
+      sourceSnippet: c.sourceSnippet,
+    })),
     meta: {
       cached: Boolean(wall.cachedAt),
       cachedAt: wall.cachedAt,
       videoCount: videos.length,
+      couponCount: coupons.length,
       source: "database-cache",
     },
   };

@@ -4,12 +4,20 @@ import {
   createWall,
   getWallById,
   getWallBySlug,
+  getWallCoupons,
   getWallVideos,
   listWallsByUser,
+  replaceOrianeWallCoupons,
   replaceWallVideos,
 } from "@/lib/db";
-import { searchOrianeVideos } from "@/lib/oriane";
-import type { Platform, WallLayout, WallTheme, WallVideo } from "@/lib/types";
+import { searchOrianeCoupons, searchOrianeVideos } from "@/lib/oriane";
+import type {
+  Platform,
+  WallCoupon,
+  WallLayout,
+  WallTheme,
+  WallVideo,
+} from "@/lib/types";
 
 const VALID_PLATFORMS: Platform[] = ["tiktok", "instagram", "youtube"];
 const VALID_LAYOUTS: WallLayout[] = ["grid", "carousel", "masonry"];
@@ -104,17 +112,26 @@ export async function POST(req: Request) {
     });
 
     let videos: WallVideo[] = [];
+    let coupons: WallCoupon[] = [];
     let searchWarning: string | null = null;
     try {
-      const result = await searchOrianeVideos({
-        wallId: wall.id,
-        query: wall.query,
-        contextTerms: wall.contextTerms,
-        platforms: wall.platforms,
-        positiveOnly: wall.positiveOnly,
-        limit: wall.maxVideos,
-      });
+      const [result, foundCoupons] = await Promise.all([
+        searchOrianeVideos({
+          wallId: wall.id,
+          query: wall.query,
+          contextTerms: wall.contextTerms,
+          platforms: wall.platforms,
+          positiveOnly: wall.positiveOnly,
+          limit: wall.maxVideos,
+        }),
+        searchOrianeCoupons({
+          wallId: wall.id,
+          query: wall.query,
+          platforms: wall.platforms,
+        }),
+      ]);
       videos = await replaceWallVideos(wall.id, result.videos);
+      coupons = await replaceOrianeWallCoupons(wall.id, foundCoupons);
       if (result.fallbackUsed) {
         searchWarning =
           "Few videos had sentiment scores — broadened search to include matching reviews.";
@@ -122,12 +139,13 @@ export async function POST(req: Request) {
     } catch (searchErr) {
       searchWarning =
         searchErr instanceof Error ? searchErr.message : "Oriane search failed.";
+      coupons = await getWallCoupons(wall.id, true);
     }
 
     const updatedWall = (await getWallById(wall.id)) ?? wall;
 
     return NextResponse.json(
-      { wall: updatedWall, videos, searchWarning },
+      { wall: updatedWall, videos, coupons, searchWarning },
       { status: 201 }
     );
   } catch (err) {
